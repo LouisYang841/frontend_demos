@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WE BUILD END-TO-END AI AUTOMATION SYSTEMS</title>
+
+  <!-- Tailwind CSS for minimalist UI & frosted-glass controls -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter (geometric sans) & JetBrains Mono (math formulas) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #8c9095;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      user-select: none;
+      touch-action: none;
+    }
+
+    #webgl-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      z-index: 1;
+      cursor: grab;
+    }
+
+    #webgl-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* Hairline orbital rings overlay */
+    #orbital-rings {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @keyframes slowSpinCW {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes slowSpinCCW {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    .ring-cw {
+      transform-origin: 500px 500px;
+      animation: slowSpinCW 140s linear infinite;
+    }
+
+    .ring-ccw {
+      transform-origin: 500px 500px;
+      animation: slowSpinCCW 190s linear infinite;
+    }
+
+    /* Hero typography shadow for crisp legibility over studio gray & mesh */
+    .hero-title-shadow {
+      text-shadow: 0 2px 24px rgba(18, 20, 24, 0.28), 0 1px 3px rgba(18, 20, 24, 0.22);
+    }
+
+    .hero-sub-shadow {
+      text-shadow: 0 1px 12px rgba(18, 20, 24, 0.25);
+    }
+
+    /* Scroll mouse indicator pulse */
+    @keyframes scrollWheel {
+      0% { transform: translateY(0); opacity: 0.9; }
+      60% { transform: translateY(6px); opacity: 0.15; }
+      100% { transform: translateY(0); opacity: 0.9; }
+    }
+
+    .mouse-wheel-dot {
+      animation: scrollWheel 2.2s ease-in-out infinite;
+    }
+
+    /* Custom sleek range sliders */
+    input[type="range"].studio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"].studio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #ffbe55;
+      border: 2px solid #181a1f;
+      box-shadow: 0 0 8px rgba(255, 173, 56, 0.55);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].studio-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+
+    input[type="range"].studio-slider::-moz-range-thumb {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #ffbe55;
+      border: 2px solid #181a1f;
+      box-shadow: 0 0 8px rgba(255, 173, 56, 0.55);
+      cursor: pointer;
+    }
+
+    .font-mono-math {
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-viewport WebGL Canvas -->
+  <canvas id="webgl-canvas"></canvas>
+
+  <!-- 3 Ultra-Fine Concentric Hairline Orbital Rings (SVG Overlay) -->
+  <div id="orbital-rings" aria-hidden="true">
+    <svg viewBox="0 0 1000 1000" class="w-[min(92vw,92vh)] h-[min(92vw,92vh)] overflow-visible">
+      <!-- Outer hairline ring with subtle tick marks -->
+      <g class="ring-cw">
+        <circle cx="500" cy="500" r="445" fill="none" stroke="rgba(30,32,36,0.11)" stroke-width="0.9" />
+        <line x1="500" y1="49" x2="500" y2="61" stroke="rgba(30,32,36,0.18)" stroke-width="1" />
+        <line x1="500" y1="939" x2="500" y2="951" stroke="rgba(30,32,36,0.18)" stroke-width="1" />
+        <line x1="49" y1="500" x2="61" y2="500" stroke="rgba(30,32,36,0.18)" stroke-width="1" />
+        <line x1="939" y1="500" x2="951" y2="500" stroke="rgba(30,32,36,0.18)" stroke-width="1" />
+        <circle cx="500" cy="55" r="2" fill="rgba(30,32,36,0.22)" />
+        <circle cx="500" cy="945" r="2" fill="rgba(30,32,36,0.22)" />
+      </g>
+
+      <!-- Middle hairline ring with faint dashed arc -->
+      <g class="ring-ccw">
+        <circle cx="500" cy="500" r="365" fill="none" stroke="rgba(30,32,36,0.12)" stroke-width="0.85" />
+        <circle cx="500" cy="500" r="365" fill="none" stroke="rgba(30,32,36,0.16)" stroke-width="1.2" stroke-dasharray="3 28 1 28" />
+      </g>
+
+      <!-- Inner hairline ring -->
+      <g class="ring-cw" style="animation-duration: 210s;">
+        <circle cx="500" cy="500" r="260" fill="none" stroke="rgba(30,32,36,0.10)" stroke-width="0.8" />
+        <line x1="500" y1="236" x2="500" y2="244" stroke="rgba(30,32,36,0.18)" stroke-width="0.9" />
+        <line x1="760" y1="500" x2="768" y2="500" stroke="rgba(30,32,36,0.18)" stroke-width="0.9" />
+        <line x1="232" y1="500" x2="240" y2="500" stroke="rgba(30,32,36,0.18)" stroke-width="0.9" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- Minimalist Hero UI Overlay -->
+  <div class="fixed inset-0 z-10 pointer-events-none flex flex-col justify-between p-6 sm:p-10 md:p-14">
+    <!-- Top Row: Right-aligned Math & Controls Pill -->
+    <div class="flex items-start justify-end w-full">
+      <div class="pointer-events-auto relative flex flex-col items-end">
+        <button
+          id="toggle-controls-btn"
+          type="button"
+          class="flex items-center gap-2 px-4 py-2 rounded-full bg-zinc-900/55 hover:bg-zinc-900/75 text-white/90 text-xs font-medium tracking-wide backdrop-blur-md border border-white/15 shadow-lg transition-all duration-200"
+          aria-expanded="false"
+        >
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_#ffad38]"></span>
+          <span>Math &amp; Controls</span>
+          <svg id="chevron-icon" class="w-3.5 h-3.5 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <!-- Collapsible Frosted-Glass Control Panel (Collapsed by Default) -->
+        <div
+          id="controls-panel"
+          class="hidden mt-3 w-[min(90vw,340px)] max-h-[78vh] overflow-y-auto rounded-2xl bg-zinc-950/72 backdrop-blur-xl border border-white/15 text-zinc-100 shadow-2xl p-4 space-y-4"
+        >
+          <!-- Mathematical Model Summary -->
+          <div class="rounded-xl bg-white/5 border border-white/10 p-3 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] uppercase tracking-widest text-amber-300/90 font-semibold">Manifold &amp; Field Model</span>
+              <span id="live-alpha-badge" class="font-mono-math text-[10px] text-zinc-300 bg-white/10 px-1.5 py-0.5 rounded">α = 0.85</span>
+            </div>
+            <div class="font-mono-math text-[10.5px] leading-relaxed text-zinc-300/90 space-y-1">
+              <div>R<sub>hex</sub>(θ) = R<sub>0</sub>cos(π/6) / cos((θ+π/6) mod π/3 − π/6)</div>
+              <div>R(θ,t) = (1−α)R<sub>0</sub> + α·R<sub>hex</sub>(θ)</div>
+              <div>p<sub>i</sub>(t) = p<sub>i0</sub> + A<sub>n</sub>·F<sub>simplex</sub>(ωp<sub>i0</sub> + vt)</div>
+              <div>E<sub>i</sub>(t+Δt) = max(I<sub>i</sub>, E<sub>i</sub>e<sup>−Δt/τ</sup>) + D·∇²<sub>G</sub>E</div>
+              <div>CoC = clamp(|z<sub>v</sub> − z<sub>f</sub>| · f<sub>ap</sub>, 0, 1)</div>
+            </div>
+          </div>
+
+          <!-- Sliders -->
+          <div class="space-y-3 text-xs">
+            <!-- Hexagonal Blend + Auto-Morph -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label for="slider-alpha" class="text-zinc-200 font-medium">Hexagonal Blend (α)</label>
+                <div class="flex items-center gap-2">
+                  <label class="flex items-center gap-1 text-[11px] text-zinc-300 cursor-pointer">
+                    <input id="toggle-automorph" type="checkbox" checked class="accent-amber-400 rounded cursor-pointer" />
+                    <span>Auto-Morph</span>
+                  </label>
+                  <span id="val-alpha" class="font-mono-math text-[11px] text-amber-300 w-8 text-right">0.85</span>
+                </div>
+              </div>
+              <input id="slider-alpha" type="range" min="0" max="1" step="0.01" value="0.85" class="studio-slider" />
+            </div>
+
+            <!-- 3D Noise Amplitude -->
+            <div class="space-y-1">
+              <div class="flex items-center justify-between">
+                <label for="slider-noise" class="text-zinc-200 font-medium">3D Noise Amplitude (A<sub>noise</sub>)</label>
+                <span id="val-noise" class="font-mono-math text-[11px] text-amber-300">0.24</span>
+              </div>
+              <input id="slider-noise" type="range" min="0" max="0.65" step="0.01" value="0.24" class="studio-slider" />
+            </div>
+
+            <!-- Excitation Intensity -->
+            <div class="space-y-1">
+              <div class="flex items-center justify-between">
+                <label for="slider-excite-int" class="text-zinc-200 font-medium">Excitation Intensity</label>
+                <span id="val-excite-int" class="font-mono-math text-[11px] text-amber-300">1.15</span>
+              </div>
+              <input id="slider-excite-int" type="range" min="0.2" max="2.2" step="0.05" value="1.15" class="studio-slider" />
+            </div>
+
+            <!-- Excitation Speed -->
+            <div class="space-y-1">
+              <div class="flex items-center justify-between">
+                <label for="slider-excite-spd" class="text-zinc-200 font-medium">Excitation Wave Speed</label>
+                <span id="val-excite-spd" class="font-mono-math text-[11px] text-amber-300">1.00</span>
+              </div>
+              <input id="slider-excite-spd" type="range" min="0.1" max="2.5" step="0.05" value="1.00" class="studio-slider" />
+            </div>
+
+            <!-- DoF Focal Distance -->
+            <div class="space-y-1">
+              <div class="flex items-center justify-between">
+                <label for="slider-focus" class="text-zinc-200 font-medium">DoF Focal Distance (z<sub>f</sub>)</label>
+                <span id="val-focus" class="font-mono-math text-[11px] text-amber-300">7.6</span>
+              </div>
+              <input id="slider-focus" type="range" min="4.5" max="11.5" step="0.1" value="7.6" class="studio-slider" />
+            </div>
+
+            <!-- DoF Aperture -->
+            <div class="space-y-1">
+              <div class="flex items-center justify-between">
+                <label for="slider-aperture" class="text-zinc-200 font-medium">DoF Aperture (f<sub>ap</sub>)</label>
+                <span id="val-aperture" class="font-mono-math text-[11px] text-amber-300">0.34</span>
+              </div>
+              <input id="slider-aperture" type="range" min="0.0" max="0.85" step="0.01" value="0.34" class="studio-slider" />
+            </div>
+
+            <!-- Selective Bloom Intensity -->
+            <div class="space-y-1">
+              <div class="flex items-center justify-between">
+                <label for="slider-bloom" class="text-zinc-200 font-medium">Selective Bloom Intensity</label>
+                <span id="val-bloom" class="font-mono-math text-[11px] text-amber-300">1.25</span>
+              </div>
+              <input id="slider-bloom" type="range" min="0.0" max="2.5" step="0.05" value="1.25" class="studio-slider" />
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button
+              id="btn-pause"
+              type="button"
+              class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-medium border border-white/10 transition-colors"
+            >
+              Pause
+            </button>
+            <button
+              id="btn-reset-cam"
+              type="button"
+              class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 text-xs font-medium border border-amber-400/30 transition-colors"
+            >
+              Reset Camera
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center-Left Hero Typography -->
+    <div class="my-auto max-w-xl pr-4">
+      <h1 class="hero-title-shadow text-white font-bold uppercase tracking-[-0.03em] leading-[1.06] text-2xl sm:text-4xl md:text-[2.75rem]">
+        WE BUILD END-TO-END AI<br />
+        AUTOMATION SYSTEMS.
+      </h1>
+      <p class="hero-sub-shadow mt-3.5 text-white/80 font-normal text-xs sm:text-sm md:text-[15px] tracking-[-0.01em] max-w-sm">
+        We provide all-in-one AI automation services in one place.
+      </p>
+    </div>
+
+    <!-- Bottom-Center Minimal Scroll Mouse Icon -->
+    <div class="flex items-center justify-center w-full pb-1">
+      <div class="flex flex-col items-center gap-1.5 opacity-65">
+        <div class="w-[18px] h-[28px] rounded-full border border-zinc-900/55 flex justify-center pt-1.5 bg-white/10 backdrop-blur-sm">
+          <div class="mouse-wheel-dot w-[2px] h-[5px] rounded-full bg-zinc-900/75"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js ES Module Application -->
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js';
+
+    // =========================================================================
+    // 1. FAST GENUINE 3D SIMPLEX NOISE (Stefan Gustavson / Ashima algorithm)
+    // =========================================================================
+    class SimplexNoise3D {
+      constructor(seed = 1337) {
+        this.grad3 = [
+          [1,1,0],[-1,1,0],[1,-1,0],[-1,-1,0],
+          [1,0,1],[-1,0,1],[1,0,-1],[-1,0,-1],
+          [0,1,1],[0,-1,1],[0,1,-1],[0,-1,-1]
+        ];
+        const p = new Uint8Array(256);
+        for (let i = 0; i < 256; i++) p[i] = i;
+        let s = seed >>> 0;
+        for (let i = 255; i > 0; i--) {
+          s = (Math.imul(1664525, s) + 1013904223) >>> 0;
+          const j = s % (i + 1);
+          const tmp = p[i]; p[i] = p[j]; p[j] = tmp;
+        }
+        this.perm = new Uint8Array(512);
+        this.permMod12 = new Uint8Array(512);
+        for (let i = 0; i < 512; i++) {
+          this.perm[i] = p[i & 255];
+          this.permMod12[i] = this.perm[i] % 12;
+        }
+      }
+
+      noise3D(xin, yin, zin) {
+        const perm = this.perm;
+        const permMod12 = this.permMod12;
+        const grad3 = this.grad3;
+        const F3 = 1.0 / 3.0;
+        const G3 = 1.0 / 6.0;
+
+        let n0, n1, n2, n3;
+        const s = (xin + yin + zin) * F3;
+        const i = Math.floor(xin + s);
+        const j = Math.floor(yin + s);
+        const k = Math.floor(zin + s);
+        const t = (i + j + k) * G3;
+        const X0 = i - t;
+        const Y0 = j - t;
+        const Z0 = k - t;
+        const x0 = xin - X0;
+        const y0 = yin - Y0;
+        const z0 = zin - Z0;
+
+        let i1, j1, k1, i2, j2, k2;
+        if (x0 >= y0) {
+          if (y0 >= z0) { i1=1; j1=0; k1=0; i2=1; j2=1; k2=0; }
+          else if (x0 >= z0) { i1=1; j1=0; k1=0; i2=1; j2=0; k2=1; }
+          else { i1=0; j1=0; k1=1; i2=1; j2=0; k2=1; }
+        } else {
+          if (y0 < z0) { i1=0; j1=0; k1=1; i2=0; j2=1; k2=1; }
+          else if (x0 < z0) { i1=0; j1=1; k1=0; i2=0; j2=1; k2=1; }
+          else { i1=0; j1=1; k1=0; i2=1; j2=1; k2=0; }
+        }
+
+        const x1 = x0 - i1 + G3;
+        const y1 = y0 - j1 + G3;
+        const z1 = z0 - k1 + G3;
+        const x2 = x0 - i2 + 2.0 * G3;
+        const y2 = y0 - j2 + 2.0 * G3;
+        const z2 = z0 - k2 + 2.0 * G3;
+        const x3 = x0 - 1.0 + 3.0 * G3;
+        const y3 = y0 - 1.0 + 3.0 * G3;
+        const z3 = z0 - 1.0 + 3.0 * G3;
+
+        const ii = i & 255;
+        const jj = j & 255;
+        const kk = k & 255;
+
+        let t0 = 0.6 - x0*x0 - y0*y0 - z0*z0;
+        if (t0 < 0) n0 = 0.0;
+        else {
+          const gi0 = permMod12[ii + perm[jj + perm[kk]]];
+          t0 *= t0;
+          n0 = t0 * t0 * (grad3[gi0][0]*x0 + grad3[gi0][1]*y0 + grad3[gi0][2]*z0);
+        }
+
+        let t1 = 0.6 - x1*x1 - y1*y1 - z1*z1;
+        if (t1 < 0) n1 = 0.0;
+        else {
+          const gi1 = permMod12[ii + i1 + perm[jj + j1 + perm[kk + k1]]];
+          t1 *= t1;
+          n1 = t1 * t1 * (grad3[gi1][0]*x1 + grad3[gi1][1]*y1 + grad3[gi1][2]*z1);
+        }
+
+        let t2 = 0.6 - x2*x2 - y2*y2 - z2*z2;
+        if (t2 < 0) n2 = 0.0;
+        else {
+          const gi2 = permMod12[ii + i2 + perm[jj + j2 + perm[kk + k2]]];
+          t2 *= t2;
+          n2 = t2 * t2 * (grad3[gi2][0]*x2 + grad3[gi2][1]*y2 + grad3[gi2][2]*z2);
+        }
+
+        let t3 = 0.6 - x3*x3 - y3*y3 - z3*z3;
+        if (t3 < 0) n3 = 0.0;
+        else {
+          const gi3 = permMod12[ii + 1 + perm[jj + 1 + perm[kk + 1]]];
+          t3 *= t3;
+          n3 = t3 * t3 * (grad3[gi3][0]*x3 + grad3[gi3][1]*y3 + grad3[gi3][2]*z3);
+        }
+
+        return 32.0 * (n0 + n1 + n2 + n3);
+      }
+
+      // 2-octave curl-like vector displacement F_noise(x, y, z)
+      vec3FBM(x, y, z, out) {
+        const nx1 = this.noise3D(x, y, z);
+        const ny1 = this.noise3D(x + 19.3, y + 7.1, z + 31.7);
+        const nz1 = this.noise3D(x - 13.7, y + 41.2, z - 5.9);
+
+        const x2 = x * 2.05 + 5.2;
+        const y2 = y * 2.05 - 3.8;
+        const z2 = z * 2.05 + 11.4;
+        const nx2 = this.noise3D(x2, y2, z2) * 0.42;
+        const ny2 = this.noise3D(x2 + 19.3, y2 + 7.1, z2 + 31.7) * 0.42;
+        const nz2 = this.noise3D(x2 - 13.7, y2 + 41.2, z2 - 5.9) * 0.42;
+
+        out[0] = nx1 + nx2;
+        out[1] = ny1 + ny2;
+        out[2] = nz1 + nz2;
+      }
+    }
+
+    // Deterministic PRNG for reproducible lattice aesthetics
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // =========================================================================
+    // 2. APPLICATION STATE & PARAMETERS
+    // =========================================================================
+    const params = {
+      alpha: 0.85,
+      autoMorph: true,
+      noiseAmp: 0.24,
+      noiseFreq: 0.52,
+      exciteIntensity: 1.15,
+      exciteSpeed: 1.0,
+      focusZ: 7.6,
+      aperture: 0.34,
+      bloomIntensity: 1.25,
+      paused: false
+    };
+
+    // =========================================================================
+    // 3. RENDERER, CAMERA & MULTI-PASS SELECTIVE HDR BLOOM PIPELINE
+    // =========================================================================
+    const canvas = document.getElementById('webgl-canvas');
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: false,
+      powerPreference: 'high-performance'
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.autoClear = false;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 100);
+    const defaultCam = { theta: 0.0, phi: Math.PI / 2, radius: 7.6 };
+    const camState = {
+      theta: defaultCam.theta,
+      phi: defaultCam.phi,
+      radius: defaultCam.radius,
+      targetTheta: defaultCam.theta,
+      targetPhi: defaultCam.phi,
+      targetRadius: defaultCam.radius,
+      parallaxX: 0,
+      parallaxY: 0,
+      targetParallaxX: 0,
+      targetParallaxY: 0
+    };
+
+    // Two distinct scenes for Selective HDR Bloom:
+    // 1) baseScene: dark obsidian mesh, dark structural nodes, smoky charcoal depth core
+    // 2) emissiveScene: ONLY excited glowing edges, excited micro-facets, golden/white bokeh embers
+    const baseScene = new THREE.Scene();
+    const emissiveScene = new THREE.Scene();
+
+    const baseRoot = new THREE.Group();
+    const emissiveRoot = new THREE.Group();
+    baseScene.add(baseRoot);
+    emissiveScene.add(emissiveRoot);
+
+    // Render Targets
+    const rtParams = {
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter,
+      format: THREE.RGBAFormat,
+      type: THREE.HalfFloatType,
+      depthBuffer: true,
+      stencilBuffer: false
+    };
+    const blurRTParams = {
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter,
+      format: THREE.RGBAFormat,
+      type: THREE.HalfFloatType,
+      depthBuffer: false,
+      stencilBuffer: false
+    };
+
+    let renderW = Math.floor(window.innerWidth * renderer.getPixelRatio());
+    let renderH = Math.floor(window.innerHeight * renderer.getPixelRatio());
+
+    const baseRT = new THREE.WebGLRenderTarget(renderW, renderH, rtParams);
+    const emissiveRT = new THREE.WebGLRenderTarget(renderW, renderH, rtParams);
+    const blurHalfA = new THREE.WebGLRenderTarget(Math.max(2, renderW >> 1), Math.max(2, renderH >> 1), blurRTParams);
+    const blurHalfB = new THREE.WebGLRenderTarget(Math.max(2, renderW >> 1), Math.max(2, renderH >> 1), blurRTParams);
+    const blurQuarterA = new THREE.WebGLRenderTarget(Math.max(2, renderW >> 2), Math.max(2, renderH >> 2), blurRTParams);
+    const blurQuarterB = new THREE.WebGLRenderTarget(Math.max(2, renderW >> 2), Math.max(2, renderH >> 2), blurRTParams);
+
+    // Fullscreen Post-Processing Quad
+    const postCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const postGeo = new THREE.PlaneGeometry(2, 2);
+
+    // 9-Tap Separable Gaussian Blur Shader
+    const blurMaterial = new THREE.ShaderMaterial({
+      uniforms: {
+        tDiffuse: { value: null },
+        uDirection: { value: new THREE.Vector2(1, 0) },
+        uResolution: { value: new THREE.Vector2(renderW >> 1, renderH >> 1) }
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = vec4(position.xy, 0.0, 1.0);
+        }
+      `,
+      fragmentShader: `
+        precision highp float;
+        uniform sampler2D tDiffuse;
+        uniform vec2 uDirection;
+        uniform vec2 uResolution;
+        varying vec2 vUv;
+
+        void main() {
+          vec2 texel = uDirection / uResolution;
+          vec4 sum = texture2D(tDiffuse, vUv) * 0.2270270270;
+          sum += texture2D(tDiffuse, vUv + texel * 1.3846153846) * 0.3162162162;
+          sum += texture2D(tDiffuse, vUv - texel * 1.3846153846) * 0.3162162162;
+          sum += texture2D(tDiffuse, vUv + texel * 3.2307692308) * 0.0702702703;
+          sum += texture2D(tDiffuse, vUv - texel * 3.2307692308) * 0.0702702703;
+          gl_FragColor = sum;
+        }
+      `,
+      depthTest: false,
+      depthWrite: false
+    });
+    const blurScene = new THREE.Scene();
+    blurScene.add(new THREE.Mesh(postGeo, blurMaterial));
+
+    // Final Composite Shader: Studio-Gray Gradient + Alpha-Blended Obsidian Base + Selective Dual-Scale HDR Bloom
+    const compositeMaterial = new THREE.ShaderMaterial({
+      uniforms: {
+        tBase: { value: baseRT.texture },
+        tEmissive: { value: emissiveRT.texture },
+        tBloomTight: { value: blurHalfB.texture },
+        tBloomWide: { value: blurQuarterB.texture },
+        uBloomIntensity: { value: params.bloomIntensity },
+        uResolution: { value: new THREE.Vector2(renderW, renderH) }
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = vec4(position.xy, 0.0, 1.0);
+        }
+      `,
+      fragmentShader: `
+        precision highp float;
+        uniform sampler2D tBase;
+        uniform sampler2D tEmissive;
+        uniform sampler2D tBloomTight;
+        uniform sampler2D tBloomWide;
+        uniform float uBloomIntensity;
+        uniform vec2 uResolution;
+        varying vec2 vUv;
+
+        void main() {
+          // 1. Studio Light-Gray Directional + Radial Gradient Background
+          vec2 aspectUv = (vUv - 0.5) * vec2(uResolution.x / max(uResolution.y, 1.0), 1.0);
+          vec3 colLeftDark   = vec3(0.412, 0.424, 0.439); // #696c70
+          vec3 colMidNeutral = vec3(0.675, 0.686, 0.698); // #acb0b2
+          vec3 colTopRight   = vec3(0.855, 0.859, 0.867); // #dadbdd
+
+          // Smooth directional sweep from bottom-left to top-right
+          float diag = clamp(vUv.x * 0.72 + vUv.y * 0.42 - 0.08, 0.0, 1.0);
+          vec3 bg = mix(colLeftDark, colMidNeutral, smoothstep(0.0, 0.55, diag));
+          bg = mix(bg, colTopRight, smoothstep(0.45, 1.0, diag));
+
+          // Luminous soft studio key light toward top-right
+          float keyLight = exp(-dot(aspectUv - vec2(0.48, 0.34), aspectUv - vec2(0.48, 0.34)) * 1.35);
+          bg += vec3(0.085, 0.086, 0.088) * keyLight;
+
+          // Subtle edge vignetting
+          float vig = 1.0 - smoothstep(0.45, 1.38, length(aspectUv));
+          bg *= mix(0.84, 1.0, vig);
+
+          // 2. Alpha-blend crisp dark obsidian base layer over studio background
+          vec4 baseCol = texture2D(tBase, vUv);
+          vec3 col = mix(bg, baseCol.rgb, clamp(baseCol.a, 0.0, 1.0));
+
+          // 3. Selective HDR Emissive + Dual-Scale Golden Bloom (never blooms the background!)
+          vec3 sharpEmissive = texture2D(tEmissive, vUv).rgb;
+          vec3 tightBloom    = texture2D(tBloomTight, vUv).rgb;
+          vec3 wideBloom     = texture2D(tBloomWide, vUv).rgb;
+
+          vec3 glow = sharpEmissive * 0.95
+                    + tightBloom * (0.95 * uBloomIntensity)
+                    + wideBloom  * (1.35 * uBloomIntensity);
+
+          // Warm photographic highlight roll-off (Reinhard-inspired soft knee)
+          // Intense clusters flare into incandescent cream-white without washing out gray bg
+          vec3 softGlow = glow / (vec3(1.0) + glow * 0.38);
+          float lumaGlow = dot(glow, vec3(0.299, 0.587, 0.114));
+          vec3 hotCore = vec3(1.0, 0.97, 0.88) * smoothstep(0.9, 3.2, lumaGlow) * 0.42;
+
+          // Screen-like additive blend preserves studio gray contrast while letting gold flare
+          vec3 combined = col + softGlow + hotCore;
+          combined = min(combined, vec3(1.0));
+
+          // Subtle filmic micro-dither to prevent 8-bit gradient banding
+          float dither = (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
+          gl_FragColor = vec4(combined + dither, 1.0);
+        }
+      `,
+      depthTest: false,
+      depthWrite: false
+    });
+    const compositeScene = new THREE.Scene();
+    compositeScene.add(new THREE.Mesh(postGeo, compositeMaterial));
+
+    // =========================================================================
+    // 4. HEXAGONAL-TOROIDAL DUAL-SHELL MANIFOLD & PROXIMITY GRAPH
+    // =========================================================================
+    const rand = mulberry32(202609);
+    const simplex = new SimplexNoise3D(42069);
+
+    const OUTER_COUNT = 1400;
+    const INNER_COUNT = 480;
+    const TOTAL_NODES = OUTER_COUNT + INNER_COUNT;
+    const EMBER_COUNT = 180;
+    const SMOKE_COUNT = 60;
+
+    const R0_OUTER = 1.98;
+    const rTubeOuter = 0.56;
+    const R0_INNER = 0.42 * R0_OUTER; // ~0.83
+    const rTubeInner = 0.32;
+
+    // Exact polar hexagon radius function aligned with vertices at 12, 2, 4, 6, 8, 10 o'clock
+    const PI = Math.PI;
+    const PI_6 = PI / 6.0;
+    const PI_3 = PI / 3.0;
+    const COS_PI_6 = Math.cos(PI_6);
+
+    function rHex(theta, R0) {
+      let m = (theta + PI_6) % PI_3;
+      if (m < 0) m += PI_3;
+      return (R0 * COS_PI_6) / Math.cos(m - PI_6);
+    }
+
+    // Per-node parametric coordinates
+    const nodeTheta = new Float32Array(TOTAL_NODES);
+    const nodePhi = new Float32Array(TOTAL_NODES);
+    const nodeTubeScale = new Float32Array(TOTAL_NODES);
+    const nodeShell = new Uint8Array(TOTAL_NODES); // 0 = outer, 1 = inner
+    const nodeBaseSize = new Float32Array(TOTAL_NODES);
+    const nodePhase = new Float32Array(TOTAL_NODES);
+
+    // Dynamic world positions & excitation states
+    const nodePos = new Float32Array(TOTAL_NODES * 3);
+    const nodeEnergy = new Float32Array(TOTAL_NODES);
+    const nodeEnergyNext = new Float32Array(TOTAL_NODES);
+
+    // Initialize Outer Hexagonal Lattice Shell (1,400 nodes)
+    for (let i = 0; i < OUTER_COUNT; i++) {
+      let theta = rand() * Math.PI * 2.0;
+      // Slight clustering near the 6 outer rim vertices (π/6 + k*π/3) for crystalline dust
+      if (rand() < 0.28) {
+        const vertexIdx = Math.floor(rand() * 6);
+        const vertexAngle = PI_6 + vertexIdx * PI_3;
+        theta = vertexAngle + (rand() - 0.5) * 0.24;
+      }
+      const phi = rand() * Math.PI * 2.0;
+      // Hollow tube with slight radial thickness variation
+      const radialJitter = 0.62 + 0.52 * Math.pow(rand(), 0.7);
+      nodeTheta[i] = theta;
+      nodePhi[i] = phi;
+      nodeTubeScale[i] = radialJitter;
+      nodeShell[i] = 0;
+      nodeBaseSize[i] = 1.6 + Math.pow(rand(), 2.2) * 3.8;
+      nodePhase[i] = rand() * Math.PI * 2.0;
+    }
+
+    // Initialize Inner Core Vortex Ring (480 nodes)
+    for (let i = OUTER_COUNT; i < TOTAL_NODES; i++) {
+      nodeTheta[i] = rand() * Math.PI * 2.0;
+      nodePhi[i] = rand() * Math.PI * 2.0;
+      nodeTubeScale[i] = 0.55 + 0.65 * rand();
+      nodeShell[i] = 1;
+      nodeBaseSize[i] = 1.8 + Math.pow(rand(), 2.0) * 4.2;
+      nodePhase[i] = rand() * Math.PI * 2.0;
+    }
+
+    // Compute static rest positions (at alpha = 0.85) to build the proximity graph G = (V, E)
+    function computeManifoldPositions(alphaVal, timeSec, noiseAmp, outPositions) {
+      const freq = params.noiseFreq;
+      const tmpNoise = [0, 0, 0];
+      const outerSpin = timeSec * 0.075;
+      const innerSpin = -timeSec * 0.145; // Counter-phase inner vortex rotation
+
+      for (let i = 0; i < TOTAL_NODES; i++) {
+        const isOuter = nodeShell[i] === 0;
+        const theta = nodeTheta[i] + (isOuter ? outerSpin : innerSpin);
+        const phi = nodePhi[i] + (isOuter ? timeSec * 0.06 : -timeSec * 0.12);
+        const R0 = isOuter ? R0_OUTER : R0_INNER;
+        const rTube = (isOuter ? rTubeOuter : rTubeInner) * nodeTubeScale[i];
+
+        // Blended circular-to-hexagonal major radius
+        let R = R0;
+        if (isOuter) {
+          R = (1.0 - alphaVal) * R0 + alphaVal * rHex(theta, R0);
+        } else {
+          // Subtle hexagonal echo in inner core
+          R = (1.0 - alphaVal * 0.35) * R0 + (alphaVal * 0.35) * rHex(theta, R0);
+        }
+
+        const cosPhi = Math.cos(phi);
+        const sinPhi = Math.sin(phi);
+        const cosT = Math.cos(theta);
+        const sinT = Math.sin(theta);
+
+        // Torus embedded in XY plane (hollow aperture faces camera along Z)
+        const rad = R + rTube * cosPhi;
+        let x = rad * cosT;
+        let y = rad * sinT;
+        let z = rTube * sinPhi * (isOuter ? 1.15 : 1.35);
+
+        // 3D Simplex Noise vector displacement
+        if (noiseAmp > 0.0001) {
+          simplex.vec3FBM(
+            x * freq + timeSec * 0.16,
+            y * freq - timeSec * 0.12,
+            z * freq + timeSec * 0.14,
+            tmpNoise
+          );
+          x += tmpNoise[0] * noiseAmp;
+          y += tmpNoise[1] * noiseAmp;
+          z += tmpNoise[2] * noiseAmp;
+        }
+
+        const i3 = i * 3;
+        outPositions[i3] = x;
+        outPositions[i3 + 1] = y;
+        outPositions[i3 + 2] = z;
+      }
+    }
+
+    // Compute rest positions for topology construction
+    computeManifoldPositions(0.85, 0.0, 0.0, nodePos);
+
+    // Build k-NN Proximity Graph G = (V, E) within each shell
+    const adjacency = Array.from({ length: TOTAL_NODES }, () => []);
+    const edgeSet = new Set();
+    const edges = [];
+
+    function buildShellGraph(startIdx, count, kNeighbors, maxDistSq) {
+      for (let i = startIdx; i < startIdx + count; i++) {
+        const ix = nodePos[i * 3];
+        const iy = nodePos[i * 3 + 1];
+        const iz = nodePos[i * 3 + 2];
+
+        // Track top k nearest neighbors
+        const bestIdx = new Int32Array(kNeighbors).fill(-1);
+        const bestDist = new Float32Array(kNeighbors).fill(maxDistSq);
+
+        for (let j = startIdx; j < startIdx + count; j++) {
+          if (i === j) continue;
+          const dx = nodePos[j * 3] - ix;
+          const dy = nodePos[j * 3 + 1] - iy;
+          const dz = nodePos[j * 3 + 2] - iz;
+          const d2 = dx * dx + dy * dy + dz * dz;
+          if (d2 < bestDist[kNeighbors - 1]) {
+            let pos = kNeighbors - 1;
+            while (pos > 0 && d2 < bestDist[pos - 1]) {
+              bestDist[pos] = bestDist[pos - 1];
+              bestIdx[pos] = bestIdx[pos - 1];
+              pos--;
+            }
+            bestDist[pos] = d2;
+            bestIdx[pos] = j;
+          }
+        }
+
+        for (let n = 0; n < kNeighbors; n++) {
+          const j = bestIdx[n];
+          if (j === -1) continue;
+          const a = i < j ? i : j;
+          const b = i < j ? j : i;
+          const key = a * TOTAL_NODES + b;
+          if (!edgeSet.has(key)) {
+            edgeSet.add(key);
+            edges.push(a, b);
+            adjacency[a].push(b);
+            adjacency[b].push(a);
+          }
+        }
+      }
+    }
+
+    buildShellGraph(0, OUTER_COUNT, 5, 0.48 * 0.48);
+    buildShellGraph(OUTER_COUNT, INNER_COUNT, 5, 0.38 * 0.38);
+
+    const EDGE_COUNT = edges.length / 2;
+
+    // Extract ~700 local micro-triangle facets (i, j, k) from closed 3-cycles
+    const facets = [];
+    const MAX_FACETS = 720;
+    for (let i = 0; i < TOTAL_NODES && facets.length < MAX_FACETS * 3; i++) {
+      const nbrs = adjacency[i];
+      for (let a = 0; a < nbrs.length && facets.length < MAX_FACETS * 3; a++) {
+        const j = nbrs[a];
+        if (j <= i) continue;
+        for (let b = a + 1; b < nbrs.length && facets.length < MAX_FACETS * 3; b++) {
+          const k = nbrs[b];
+          if (k <= j) continue;
+          const keyJK = j * TOTAL_NODES + k;
+          if (edgeSet.has(keyJK) && rand() < 0.38) {
+            facets.push(i, j, k);
+          }
+        }
+      }
+    }
+    const FACET_COUNT = facets.length / 3;
+
+    // =========================================================================
+    // 5. GEOMETRIES & CUSTOM SHADERS (BASE SCENE & EMISSIVE SCENE)
+    // =========================================================================
+
+    // --- A. Base Scene: Dark Obsidian Spiderweb Wireframe ---
+    const baseEdgePositions = new Float32Array(EDGE_COUNT * 2 * 3);
+    const baseEdgeAlpha = new Float32Array(EDGE_COUNT * 2);
+    const baseEdgeGeo = new THREE.BufferGeometry();
+    baseEdgeGeo.setAttribute('position', new THREE.BufferAttribute(baseEdgePositions, 3));
+    baseEdgeGeo.setAttribute('aAlpha', new THREE.BufferAttribute(baseEdgeAlpha, 1));
+
+    const baseEdgeMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uColor: { value: new THREE.Color(0x141519) }
+      },
+      vertexShader: `
+        attribute float aAlpha;
+        varying float vAlpha;
+        varying float vDepth;
+        void main() {
+          vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+          vDepth = -mvPos.z;
+          vAlpha = aAlpha;
+          gl_Position = projectionMatrix * mvPos;
+        }
+      `,
+      fragmentShader: `
+        precision highp float;
+        uniform vec3 uColor;
+        varying float vAlpha;
+        varying float vDepth;
+        void main() {
+          // Subtle atmospheric depth fade for spatial clarity
+          float depthFade = smoothstep(11.5, 5.2, vDepth);
+          float alpha = vAlpha * (0.28 + 0.42 * depthFade);
+          gl_FragColor = vec4(uColor, alpha);
+        }
+      `,
+      transparent: true,
+      depthWrite: false
+    });
+    baseRoot.add(new THREE.LineSegments(baseEdgeGeo, baseEdgeMat));
+
+    // --- B. Base Scene: Dark Smoky Charcoal Depth Core Sprites (~60) ---
+    const smokePositions = new Float32Array(SMOKE_COUNT * 3);
+    const smokeSizes = new Float32Array(SMOKE_COUNT);
+    const smokeBaseData = [];
+    for (let i = 0; i < SMOKE_COUNT; i++) {
+      const theta = rand() * Math.PI * 2.0;
+      const phi = rand() * Math.PI * 2.0;
+      const R = R0_INNER * (0.65 + 0.55 * rand());
+      const r = 0.25 + 0.35 * rand();
+      smokeBaseData.push({ theta, phi, R, r, speed: 0.08 + 0.12 * rand() });
+      smokeSizes[i] = 32.0 + 48.0 * rand();
+    }
+    const smokeGeo = new THREE.BufferGeometry();
+    smokeGeo.setAttribute('position', new THREE.BufferAttribute(smokePositions, 3));
+    smokeGeo.setAttribute('aSize', new THREE.BufferAttribute(smokeSizes, 1));
+
+    const smokeMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uPixelRatio: { value: renderer.getPixelRatio() }
+      },
+      vertexShader: `
+        attribute float aSize;
+        uniform float uPixelRatio;
+        varying float vDepth;
+        void main() {
+          vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+          vDepth = -mvPos.z;
+          gl_PointSize = aSize * uPixelRatio * (7.5 / max(-mvPos.z, 1.0));
+          gl_Position = projectionMatrix * mvPos;
+        }
+      `,
+      fragmentShader: `
+        precision highp float;
+        varying float vDepth;
+        void main() {
+          vec2 c = gl_PointCoord - 0.5;
+          float r = length(c) * 2.0;
+          if (r > 1.0) discard;
+          float soft = pow(1.0 - r * r, 2.2);
+          gl_FragColor = vec4(0.08, 0.085, 0.10, soft * 0.13);
+        }
+      `,
+      transparent: true,
+      depthWrite: false
+    });
+    baseRoot.add(new THREE.Points(smokeGeo, smokeMat));
+
+    // --- C. Thin-Lens Depth-of-Field (DoF) Node Shaders ---
+    const nodeGeoBase = new THREE.BufferGeometry();
+    nodeGeoBase.setAttribute('position', new THREE.BufferAttribute(nodePos, 3));
+    nodeGeoBase.setAttribute('aSize', new THREE.BufferAttribute(nodeBaseSize, 1));
+    nodeGeoBase.setAttribute('aEnergy', new THREE.BufferAttribute(nodeEnergy, 1));
+
+    // Dark obsidian structural nodes (Base Scene)
+    const baseNodeMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uPixelRatio: { value: renderer.getPixelRatio() },
+        uFocusZ: { value: params.focusZ },
+        uAperture: { value: params.aperture }
+      },
+      vertexShader: `
+        attribute float aSize;
+        attribute float aEnergy;
+        uniform float uPixelRatio;
+        uniform float uFocusZ;
+        uniform float uAperture;
+        varying float vCoC;
+        varying float vEnergy;
+        void main() {
+          vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+          float viewZ = -mvPos.z;
+          float coc = clamp(abs(viewZ - uFocusZ) * uAperture, 0.0, 1.0);
+          vCoC = coc;
+          vEnergy = aEnergy;
+          float ptSize = (aSize + coc * 14.0) * uPixelRatio * (7.6 / max(viewZ, 1.0));
+          gl_PointSize = clamp(ptSize, 1.5, 42.0);
+          gl_Position = projectionMatrix * mvPos;
+        }
+      `,
+      fragmentShader: `
+        precision highp float;
+        varying float vCoC;
+        varying float vEnergy;
+        void main() {
+          vec2 uv = gl_PointCoord - 0.5;
+          float d = length(uv) * 2.0;
+          if (d > 1.0) discard;
+
+          // Smooth transition from sharp pinpoint to soft bokeh disk
+          float edge = mix(0.28, 0.72, vCoC);
+          float disc = 1.0 - smoothstep(1.0 - edge, 1.0, d);
+          // Conservation of optical energy: scale alpha inversely with blur area
+          float areaNorm = 1.0 / (1.0 + vCoC * vCoC * 3.8);
+          float alpha = disc * areaNorm * 0.85 * (1.0 - smoothstep(0.35, 0.75, vEnergy));
+          gl_FragColor = vec4(0.085, 0.09, 0.11, alpha);
+        }
+      `,
+      transparent: true,
+      depthWrite: false
+    });
+    baseRoot.add(new THREE.Points(nodeGeoBase, baseNodeMat));
+
+    // --- D. Emissive Scene: Excited Molten-Gold / White-Hot Edges ---
+    const emissiveEdgePos = new Float32Array(EDGE_COUNT * 2 * 3);
+    const emissiveEdgeEnergy = new Float32Array(EDGE_COUNT * 2);
+    const emissiveEdgeGeo = new THREE.BufferGeometry();
+    emissiveEdgeGeo.setAttribute('position', new THREE.BufferAttribute(emissiveEdgePos, 3));
+    emissiveEdgeGeo.setAttribute('aEnergy', new THREE.BufferAttribute(emissiveEdgeEnergy, 1));
+
+    const blackbodyGLSL = `
+      vec3 blackbodyColor(float e) {
+        vec3 c0 = vec3(0.086, 0.086, 0.098); // #161619 obsidian
+        vec3 c1 = vec3(0.722, 0.220, 0.078); // #b83814 burnt ember
+        vec3 c2 = vec3(1.000, 0.678, 0.220); // #ffad38 molten amber gold
+        vec3 c3 = vec3(1.000, 0.976, 0.902); // #fff9e6 incandescent cream-white
+        if (e < 0.12) return mix(c0, c1, smoothstep(0.05, 0.12, e));
+        if (e < 0.45) return mix(c1, c2, smoothstep(0.12, 0.45, e));
+        if (e < 0.85) return mix(c2, c3, smoothstep(0.45, 0.85, e));
+        return c3 * (1.0 + (e - 0.85) * 1.4);
+      }
+    `;
+
+    const emissiveEdgeMat = new THREE.ShaderMaterial({
+      vertexShader: `
+        attribute float aEnergy;
+        varying float vEnergy;
+        void main() {
+          vEnergy = aEnergy;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        precision highp float;
+        varying float vEnergy;
+        ${blackbodyGLSL}
+        void main() {
+          if (vEnergy < 0.18) discard;
+          float intensity = smoothstep(0.18, 0.95, vEnergy);
+          vec3 col = blackbodyColor(vEnergy) * (0.45 + intensity * 1.35);
+          gl_FragColor = vec4(col, intensity * 0.92);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    });
+    emissiveRoot.add(new THREE.LineSegments(emissiveEdgeGeo, emissiveEdgeMat));
+
+    // --- E. Emissive Scene: Excited Micro-Triangle Facets ---
+    const facetPositions = new Float32Array(FACET_COUNT * 3 * 3);
+    const facetEnergies = new Float32Array(FACET_COUNT * 3);
+    const facetGeo = new THREE.BufferGeometry();
+    facetGeo.setAttribute('position', new THREE.BufferAttribute(facetPositions, 3));
+    facetGeo.setAttribute('aEnergy', new THREE.BufferAttribute(facetEnergies, 1));
+
+    const facetMat = new THREE.ShaderMaterial({
+      vertexShader: `
+        attribute float aEnergy;
+        varying float vEnergy;
+        void main() {
+          vEnergy = aEnergy;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        precision highp float;
+        varying float vEnergy;
+        ${blackbodyGLSL}
+        void main() {
+          if (vEnergy < 0.30) discard;
+          float glow = smoothstep(0.30, 1.0, vEnergy);
+          vec3 col = blackbodyColor(vEnergy) * (0.5 + glow * 1.15);
+          gl_FragColor = vec4(col, glow * 0.42);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending
+    });
+    emissiveRoot.add(new THREE.Mesh(facetGeo, facetMat));
+
+    // --- F. Emissive Scene: Excited Nodes with Thin-Lens DoF Bokeh ---
+    const emissiveNodeMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uPixelRatio: { value: renderer.getPixelRatio() },
+        uFocusZ: { value: params.focusZ },
+        uAperture: { value: params.aperture }
+      },
+      vertexShader: `
+        attribute float aSize;
+        attribute float aEnergy;
+        uniform float uPixelRatio;
+        uniform float uFocusZ;
+        uniform float uAperture;
+        varying float vCoC;
+        varying float vEnergy;
+        void main() {
+          vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+          float viewZ = -mvPos.z;
+          float coc = clamp(abs(viewZ - uFocusZ) * uAperture, 0.0, 1.0);
+          vCoC = coc;
+          vEnergy = aEnergy;
+          float energyBoost = smoothstep(0.18, 1.0, aEnergy);
+          float ptSize = (aSize * (1.1 + energyBoost * 1.6) + coc * 20.0) * uPixelRatio * (7.6 / max(viewZ, 1.0));
+          gl_PointSize = aEnergy > 0.16 ? clamp(ptSize, 2.0, 58.0) : 0.0;
+          gl_Position = projectionMatrix * mvPos;
+        }
+      `,
+      fragmentShader: `
+        precision highp float;
+        varying float vCoC;
+        varying float vEnergy;
+        ${blackbodyGLSL}
+        void main() {
+          if (vEnergy < 0.16) discard;
+          vec2 uv = gl_PointCoord - 0.5;
+          float d = length(uv) * 2.0;
+          if (d > 1.0) discard;
+
+          // Thin-lens bokeh disk with subtle bright rim when out of focus
+          float sharpness = mix(0.25, 0.55, vCoC);
+          float disc = 1.0 - smoothstep(1.0 - sharpness, 1.0, d);
+          float rim = smoothstep(0.55, 0.88, d) * (1.0 - smoothstep(0.88, 1.0, d)) * vCoC * 0.55;
+          float profile = disc + rim;
+
+          // Optical energy conservation
+          float areaNorm = 1.0 / (1.0 + vCoC * vCoC * 2.8);
+          float power = smoothstep(0.16, 0.95, vEnergy);
+          vec3 col = blackbodyColor(vEnergy) * (0.65 + power * 1.45);
+          gl_FragColor = vec4(col * profile * areaNorm * power, 1.0);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    });
+    emissiveRoot.add(new THREE.Points(nodeGeoBase, emissiveNodeMat));
+
+    // --- G. Emissive Scene: Floating Bokeh Embers (~180 particles) ---
+    const emberPositions = new Float32Array(EMBER_COUNT * 3);
+    const emberSizes = new Float32Array(EMBER_COUNT);
+    const emberEnergies = new Float32Array(EMBER_COUNT);
+    const emberMeta = [];
+    for (let i = 0; i < EMBER_COUNT; i++) {
+      const isCore = rand() < 0.55;
+      emberMeta.push({
+        theta: rand() * Math.PI * 2.0,
+        phi: rand() * Math.PI * 2.0,
+        R: isCore ? (0.35 + 0.72 * rand()) : (1.55 + 0.85 * rand()),
+        r: isCore ? (0.15 + 0.35 * rand()) : (0.25 + 0.55 * rand()),
+        speedT: (rand() - 0.5) * 0.32,
+        speedP: (rand() - 0.5) * 0.45,
+        phase: rand() * Math.PI * 2.0
+      });
+      emberSizes[i] = 3.2 + Math.pow(rand(), 1.8) * 7.5;
+      emberEnergies[i] = 0.5 + 0.5 * rand();
+    }
+    const emberGeo = new THREE.BufferGeometry();
+    emberGeo.setAttribute('position', new THREE.BufferAttribute(emberPositions, 3));
+    emberGeo.setAttribute('aSize', new THREE.BufferAttribute(emberSizes, 1));
+    emberGeo.setAttribute('aEnergy', new THREE.BufferAttribute(emberEnergies, 1));
+    emissiveRoot.add(new THREE.Points(emberGeo, emissiveNodeMat));
+
+    // =========================================================================
+    // 6. TRAVELING SYNAPTIC EXCITATION WAVE PACKETS (6 Autonomous Packets)
+    // =========================================================================
+    const wavePackets = [
+      { shell: 0, freqT: 0.42, freqP: 0.65, phaseT: 0.0,  phaseP: 0.4, sigma: 0.72, amp: 1.25 },
+      { shell: 0, freqT: -0.34, freqP: 0.52, phaseT: 2.1, phaseP: 1.7, sigma: 0.68, amp: 1.15 },
+      { shell: 0, freqT: 0.51, freqP: -0.48, phaseT: 4.2, phaseP: 3.1, sigma: 0.62, amp: 1.05 },
+      { shell: 0, freqT: -0.27, freqP: -0.39, phaseT: 5.4, phaseP: 0.9, sigma: 0.78, amp: 0.95 },
+      { shell: 1, freqT: 0.68, freqP: 0.92, phaseT: 1.1,  phaseP: 2.3, sigma: 0.52, amp: 1.30 },
+      { shell: 1, freqT: -0.58, freqP: 0.74, phaseT: 3.8, phaseP: 4.5, sigma: 0.48, amp: 1.15 }
+    ];
+    const packetCenters = wavePackets.map(() => new THREE.Vector3());
+    const packetAmps = new Float32Array(wavePackets.length);
+
+    function updateExcitationField(dt, timeSec, alphaVal) {
+      const spd = params.exciteSpeed;
+      const intScale = params.exciteIntensity;
+
+      // Update 6 autonomous 3D wave packet centers along helical/Lissajous trajectories
+      for (let m = 0; m < wavePackets.length; m++) {
+        const w = wavePackets[m];
+        const t = timeSec * spd;
+        const theta = w.phaseT + t * w.freqT + 0.35 * Math.sin(t * 0.4 + m);
+        const phi = w.phaseP + t * w.freqP;
+        const R0 = w.shell === 0 ? R0_OUTER : R0_INNER;
+        const rT = w.shell === 0 ? rTubeOuter * 0.85 : rTubeInner * 0.75;
+        const R = w.shell === 0
+          ? (1.0 - alphaVal) * R0 + alphaVal * rHex(theta, R0)
+          : R0;
+
+        const rad = R + rT * Math.cos(phi);
+        packetCenters[m].set(
+          rad * Math.cos(theta),
+          rad * Math.sin(theta),
+          rT * Math.sin(phi) * 1.15
+        );
+        // Smooth pulsing amplitude A_m(t)
+        packetAmps[m] = w.amp * intScale * (0.68 + 0.42 * Math.sin(t * (1.1 + m * 0.23) + m * 1.7));
+      }
+
+      // Leaky integration + 1-hop graph diffusion
+      const tau = 0.42;
+      const decay = Math.exp(-dt / tau);
+      const diffusionRate = Math.min(0.24, dt * 3.8);
+
+      for (let i = 0; i < TOTAL_NODES; i++) {
+        const i3 = i * 3;
+        const px = nodePos[i3];
+        const py = nodePos[i3 + 1];
+        const pz = nodePos[i3 + 2];
+
+        // Instantaneous Gaussian excitation I_i(t)
+        let inst = 0.0;
+        for (let m = 0; m < wavePackets.length; m++) {
+          const c = packetCenters[m];
+          const dx = px - c.x;
+          const dy = py - c.y;
+          const dz = pz - c.z;
+          const d2 = dx * dx + dy * dy + dz * dz;
+          const sig = wavePackets[m].sigma;
+          inst += packetAmps[m] * Math.exp(-d2 / (2.0 * sig * sig));
+        }
+
+        const leaky = Math.max(inst, nodeEnergy[i] * decay);
+
+        // 1-hop graph diffusion from high-energy neighbors
+        const nbrs = adjacency[i];
+        let maxNbr = 0.0;
+        for (let n = 0; n < nbrs.length; n++) {
+          const ne = nodeEnergy[nbrs[n]];
+          if (ne > maxNbr) maxNbr = ne;
+        }
+        const diff = Math.max(0.0, maxNbr - leaky) * diffusionRate;
+        nodeEnergyNext[i] = Math.min(1.35, leaky + diff);
+      }
+
+      nodeEnergy.set(nodeEnergyNext);
+    }
+
+    // =========================================================================
+    // 7. INTERACTIVE CAMERA (Mouse Parallax + Drag Orbit + Wheel Zoom + Touch)
+    // =========================================================================
+    let isDragging = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    canvas.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      const nx = (e.clientX / window.innerWidth) * 2 - 1;
+      const ny = (e.clientY / window.innerHeight) * 2 - 1;
+      camState.targetParallaxX = nx * 0.22;
+      camState.targetParallaxY = -ny * 0.16;
+
+      if (isDragging) {
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        camState.targetTheta -= dx * 0.0055;
+        camState.targetPhi = Math.max(0.35, Math.min(Math.PI - 0.35, camState.targetPhi - dy * 0.0055));
+      }
+    });
+
+    canvas.addEventListener('pointerup', (e) => {
+      isDragging = false;
+      try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+    });
+
+    canvas.addEventListener('pointercancel', () => {
+      isDragging = false;
+    });
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      camState.targetRadius = Math.max(4.6, Math.min(11.8, camState.targetRadius + e.deltaY * 0.0035));
+    }, { passive: false });
+
+    // =========================================================================
+    // 8. UI CONTROLS WIRING
+    // =========================================================================
+    const toggleBtn = document.getElementById('toggle-controls-btn');
+    const controlsPanel = document.getElementById('controls-panel');
+    const chevronIcon = document.getElementById('chevron-icon');
+
+    toggleBtn.addEventListener('click', () => {
+      const isHidden = controlsPanel.classList.toggle('hidden');
+      toggleBtn.setAttribute('aria-expanded', String(!isHidden));
+      chevronIcon.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+    });
+
+    const sliderAlpha = document.getElementById('slider-alpha');
+    const toggleAutoMorph = document.getElementById('toggle-automorph');
+    const valAlpha = document.getElementById('val-alpha');
+    const liveAlphaBadge = document.getElementById('live-alpha-badge');
+
+    sliderAlpha.addEventListener('input', (e) => {
+      params.alpha = parseFloat(e.target.value);
+      params.autoMorph = false;
+      toggleAutoMorph.checked = false;
+      valAlpha.textContent = params.alpha.toFixed(2);
+      liveAlphaBadge.textContent = `α = ${params.alpha.toFixed(2)}`;
+    });
+
+    toggleAutoMorph.addEventListener('change', (e) => {
+      params.autoMorph = e.target.checked;
+    });
+
+    function bindSlider(id, valId, key, digits = 2, onUpdate = null) {
+      const el = document.getElementById(id);
+      const valEl = document.getElementById(valId);
+      el.addEventListener('input', (e) => {
+        const v = parseFloat(e.target.value);
+        params[key] = v;
+        valEl.textContent = v.toFixed(digits);
+        if (onUpdate) onUpdate(v);
+      });
+    }
+
+    bindSlider('slider-noise', 'val-noise', 'noiseAmp', 2);
+    bindSlider('slider-excite-int', 'val-excite-int', 'exciteIntensity', 2);
+    bindSlider('slider-excite-spd', 'val-excite-spd', 'exciteSpeed', 2);
+    bindSlider('slider-focus', 'val-focus', 'focusZ', 1, (v) => {
+      baseNodeMat.uniforms.uFocusZ.value = v;
+      emissiveNodeMat.uniforms.uFocusZ.value = v;
+    });
+    bindSlider('slider-aperture', 'val-aperture', 'aperture', 2, (v) => {
+      baseNodeMat.uniforms.uAperture.value = v;
+      emissiveNodeMat.uniforms.uAperture.value = v;
+    });
+    bindSlider('slider-bloom', 'val-bloom', 'bloomIntensity', 2, (v) => {
+      compositeMaterial.uniforms.uBloomIntensity.value = v;
+    });
+
+    const btnPause = document.getElementById('btn-pause');
+    btnPause.addEventListener('click', () => {
+      params.paused = !params.paused;
+      btnPause.textContent = params.paused ? 'Resume' : 'Pause';
+    });
+
+    document.getElementById('btn-reset-cam').addEventListener('click', () => {
+      camState.targetTheta = defaultCam.theta;
+      camState.targetPhi = defaultCam.phi;
+      camState.targetRadius = defaultCam.radius;
+    });
+
+    // =========================================================================
+    // 9. RESIZE HANDLER (Crisp HiDPI, capped at DPR 2)
+    // =========================================================================
+    function onResize() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(w, h);
+
+      renderW = Math.max(2, Math.floor(w * dpr));
+      renderH = Math.max(2, Math.floor(h * dpr));
+
+      baseRT.setSize(renderW, renderH);
+      emissiveRT.setSize(renderW, renderH);
+      blurHalfA.setSize(Math.max(2, renderW >> 1), Math.max(2, renderH >> 1));
+      blurHalfB.setSize(Math.max(2, renderW >> 1), Math.max(2, renderH >> 1));
+      blurQuarterA.setSize(Math.max(2, renderW >> 2), Math.max(2, renderH >> 2));
+      blurQuarterB.setSize(Math.max(2, renderW >> 2), Math.max(2, renderH >> 2));
+
+      compositeMaterial.uniforms.uResolution.value.set(renderW, renderH);
+      baseNodeMat.uniforms.uPixelRatio.value = dpr;
+      emissiveNodeMat.uniforms.uPixelRatio.value = dpr;
+      smokeMat.uniforms.uPixelRatio.value = dpr;
+    }
+    window.addEventListener('resize', onResize);
+
+    // =========================================================================
+    // 10. ANIMATION LOOP (60fps, Multi-Pass Selective HDR Bloom)
+    // =========================================================================
+    let simTime = 0;
+    let lastPerf = performance.now();
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+
+      const rawDt = Math.min(0.05, (now - lastPerf) * 0.001);
+      lastPerf = now;
+
+      if (!params.paused) {
+        simTime += rawDt;
+
+        // Smooth Auto-Morph between organic circular torus (~0.35) and crisp hexagon (1.0)
+        if (params.autoMorph) {
+          params.alpha = 0.675 + 0.325 * Math.sin(simTime * 0.38 + 0.6);
+          sliderAlpha.value = params.alpha.toFixed(2);
+          valAlpha.textContent = params.alpha.toFixed(2);
+          liveAlphaBadge.textContent = `α = ${params.alpha.toFixed(2)}`;
+        }
+
+        // 1. Update Manifold Node Positions
+        computeManifoldPositions(params.alpha, simTime, params.noiseAmp, nodePos);
+        nodeGeoBase.attributes.position.needsUpdate = true;
+
+        // 2. Update Traveling Synaptic Excitation Field
+        updateExcitationField(rawDt, simTime, params.alpha);
+        nodeGeoBase.attributes.aEnergy.needsUpdate = true;
+
+        // 3. Synchronize Base & Emissive Edge Buffers
+        for (let e = 0; e < EDGE_COUNT; e++) {
+          const a = edges[e * 2];
+          const b = edges[e * 2 + 1];
+          const a3 = a * 3;
+          const b3 = b * 3;
+          const e6 = e * 6;
+
+          baseEdgePositions[e6]     = nodePos[a3];
+          baseEdgePositions[e6 + 1] = nodePos[a3 + 1];
+          baseEdgePositions[e6 + 2] = nodePos[a3 + 2];
+          baseEdgePositions[e6 + 3] = nodePos[b3];
+          baseEdgePositions[e6 + 4] = nodePos[b3 + 1];
+          baseEdgePositions[e6 + 5] = nodePos[b3 + 2];
+
+          emissiveEdgePos[e6]     = nodePos[a3];
+          emissiveEdgePos[e6 + 1] = nodePos[a3 + 1];
+          emissiveEdgePos[e6 + 2] = nodePos[a3 + 2];
+          emissiveEdgePos[e6 + 3] = nodePos[b3];
+          emissiveEdgePos[e6 + 4] = nodePos[b3 + 1];
+          emissiveEdgePos[e6 + 5] = nodePos[b3 + 2];
+
+          const ea = nodeEnergy[a];
+          const eb = nodeEnergy[b];
+          baseEdgeAlpha[e * 2]     = 0.85 * (1.0 - Math.min(0.6, ea * 0.5));
+          baseEdgeAlpha[e * 2 + 1] = 0.85 * (1.0 - Math.min(0.6, eb * 0.5));
+          emissiveEdgeEnergy[e * 2]     = ea;
+          emissiveEdgeEnergy[e * 2 + 1] = eb;
+        }
+        baseEdgeGeo.attributes.position.needsUpdate = true;
+        baseEdgeGeo.attributes.aAlpha.needsUpdate = true;
+        emissiveEdgeGeo.attributes.position.needsUpdate = true;
+        emissiveEdgeGeo.attributes.aEnergy.needsUpdate = true;
+
+        // 4. Synchronize Excited Micro-Triangle Facets
+        for (let f = 0; f < FACET_COUNT; f++) {
+          const i0 = facets[f * 3];
+          const i1 = facets[f * 3 + 1];
+          const i2 = facets[f * 3 + 2];
+          const f9 = f * 9;
+
+          facetPositions[f9]     = nodePos[i0 * 3];
+          facetPositions[f9 + 1] = nodePos[i0 * 3 + 1];
+          facetPositions[f9 + 2] = nodePos[i0 * 3 + 2];
+          facetPositions[f9 + 3] = nodePos[i1 * 3];
+          facetPositions[f9 + 4] = nodePos[i1 * 3 + 1];
+          facetPositions[f9 + 5] = nodePos[i1 * 3 + 2];
+          facetPositions[f9 + 6] = nodePos[i2 * 3];
+          facetPositions[f9 + 7] = nodePos[i2 * 3 + 1];
+          facetPositions[f9 + 8] = nodePos[i2 * 3 + 2];
+
+          const eAvg = (nodeEnergy[i0] + nodeEnergy[i1] + nodeEnergy[i2]) * 0.3333;
+          facetEnergies[f * 3]     = eAvg;
+          facetEnergies[f * 3 + 1] = eAvg;
+          facetEnergies[f * 3 + 2] = eAvg;
+        }
+        facetGeo.attributes.position.needsUpdate = true;
+        facetGeo.attributes.aEnergy.needsUpdate = true;
+
+        // 5. Update Smoky Dark Charcoal Core Depth Sprites
+        for (let i = 0; i < SMOKE_COUNT; i++) {
+          const s = smokeBaseData[i];
+          const t = s.theta - simTime * s.speed;
+          const p = s.phi + simTime * s.speed * 0.7;
+          const rad = s.R + s.r * Math.cos(p);
+          smokePositions[i * 3]     = rad * Math.cos(t);
+          smokePositions[i * 3 + 1] = rad * Math.sin(t);
+          smokePositions[i * 3 + 2] = s.r * Math.sin(p) * 1.4 - 0.15;
+        }
+        smokeGeo.attributes.position.needsUpdate = true;
+
+        // 6. Update Floating Bokeh Embers
+        for (let i = 0; i < EMBER_COUNT; i++) {
+          const m = emberMeta[i];
+          const t = m.theta + simTime * m.speedT;
+          const p = m.phi + simTime * m.speedP;
+          const rad = m.R + m.r * Math.cos(p);
+          const ex = rad * Math.cos(t);
+          const ey = rad * Math.sin(t);
+          const ez = m.r * Math.sin(p) * 1.5;
+
+          emberPositions[i * 3]     = ex;
+          emberPositions[i * 3 + 1] = ey;
+          emberPositions[i * 3 + 2] = ez;
+
+          // Embers brighten when near any traveling wave packet
+          let glow = 0.22 + 0.18 * Math.sin(simTime * 1.8 + m.phase);
+          for (let w = 0; w < wavePackets.length; w++) {
+            const c = packetCenters[w];
+            const dx = ex - c.x;
+            const dy = ey - c.y;
+            const dz = ez - c.z;
+            const d2 = dx * dx + dy * dy + dz * dz;
+            glow += 0.85 * Math.exp(-d2 / 0.85);
+          }
+          emberEnergies[i] = Math.min(1.25, glow * params.exciteIntensity * 0.82);
+        }
+        emberGeo.attributes.position.needsUpdate = true;
+        emberGeo.attributes.aEnergy.needsUpdate = true;
+
+        // Gentle organic 3D tilt of the dual-shell manifold
+        const tiltX = Math.sin(simTime * 0.22) * 0.12;
+        const tiltY = Math.cos(simTime * 0.17) * 0.14;
+        baseRoot.rotation.set(tiltX, tiltY, 0);
+        emissiveRoot.rotation.set(tiltX, tiltY, 0);
+      }
+
+      // Smooth Damped Camera Orbit + Mouse Parallax
+      camState.theta += (camState.targetTheta - camState.theta) * 0.08;
+      camState.phi += (camState.targetPhi - camState.phi) * 0.08;
+      camState.radius += (camState.targetRadius - camState.radius) * 0.08;
+      camState.parallaxX += (camState.targetParallaxX - camState.parallaxX) * 0.06;
+      camState.parallaxY += (camState.targetParallaxY - camState.parallaxY) * 0.06;
+
+      const sinPhi = Math.sin(camState.phi);
+      camera.position.set(
+        camState.radius * sinPhi * Math.sin(camState.theta) + camState.parallaxX,
+        camState.radius * Math.cos(camState.phi) + camState.parallaxY,
+        camState.radius * sinPhi * Math.cos(camState.theta)
+      );
+      camera.lookAt(0, 0, 0);
+
+      // =====================================================================
+      // MULTI-PASS SELECTIVE HDR BLOOM PIPELINE
+      // =====================================================================
+
+      // Pass 1: Render Dark Obsidian Base Layer -> baseRT (transparent RGBA)
+      renderer.setRenderTarget(baseRT);
+      renderer.setClearColor(0x000000, 0.0);
+      renderer.clear();
+      renderer.render(baseScene, camera);
+
+      // Pass 2: Render ONLY Excited Emissive HDR Layer -> emissiveRT (pure black)
+      renderer.setRenderTarget(emissiveRT);
+      renderer.setClearColor(0x000000, 1.0);
+      renderer.clear();
+      renderer.render(emissiveScene, camera);
+
+      // Pass 3: Tight Bloom (Half-Resolution Separable 9-tap Gaussian Blur)
+      blurMaterial.uniforms.uResolution.value.set(blurHalfA.width, blurHalfA.height);
+      blurMaterial.uniforms.tDiffuse.value = emissiveRT.texture;
+      blurMaterial.uniforms.uDirection.value.set(1.0, 0.0);
+      renderer.setRenderTarget(blurHalfA);
+      renderer.render(blurScene, postCamera);
+
+      blurMaterial.uniforms.tDiffuse.value = blurHalfA.texture;
+      blurMaterial.uniforms.uDirection.value.set(0.0, 1.0);
+      renderer.setRenderTarget(blurHalfB);
+      renderer.render(blurScene, postCamera);
+
+      // Pass 4: Wide Atmospheric Halo (Quarter-Resolution Separable 9-tap Gaussian Blur)
+      blurMaterial.uniforms.uResolution.value.set(blurQuarterA.width, blurQuarterA.height);
+      blurMaterial.uniforms.tDiffuse.value = blurHalfB.texture;
+      blurMaterial.uniforms.uDirection.value.set(1.4, 0.0);
+      renderer.setRenderTarget(blurQuarterA);
+      renderer.render(blurScene, postCamera);
+
+      blurMaterial.uniforms.tDiffuse.value = blurQuarterA.texture;
+      blurMaterial.uniforms.uDirection.value.set(0.0, 1.4);
+      renderer.setRenderTarget(blurQuarterB);
+      renderer.render(blurScene, postCamera);
+
+      // Pass 5: Final Composite -> Screen (Studio Gray Gradient + Base + Selective HDR Bloom)
+      renderer.setRenderTarget(null);
+      renderer.render(compositeScene, postCamera);
+    }
+
+    window.onload = () => {
+      onResize();
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
