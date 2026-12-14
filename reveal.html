@@ -4,7 +4,9 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html{background:#1a1a1c;color:#fff;scrollbar-width:none;overscroll-behavior-y:none}::-webkit-scrollbar{display:none}body{margin:0;font:12px system-ui,sans-serif}button{font:inherit;color:inherit;background:none;cursor:pointer;border:none;padding:0}button:focus-visible{outline:2px solid #898cff;outline-offset:2px}[hidden]{display:none!important}
 main{--width:min(100vw,max(520px,56svh));touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}main.fit{--width:min(100vw,39.334svh)}#stage{margin:auto;width:var(--width);overflow:clip}.poster:not([hidden]){z-index:1}.sheet{position:relative;width:100%;aspect-ratio:957/2433;overflow:hidden;isolation:isolate}.sheet canvas,.poster{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}#hud{position:fixed;top:0;bottom:0;left:50%;width:var(--width);transform:translateX(-50%);pointer-events:none}nav,.cue{pointer-events:auto}#track{position:absolute;bottom:0;left:0;right:0;height:2px;background:#696aff;transform-origin:left;pointer-events:none}#plain img{width:100%;display:block}#plain{margin:auto;width:min(100%,550px)}
 nav{position:absolute;right:max(5px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:grid;padding:3px 0;background:#11121a73;border:1px solid #ffffff26;border-radius:24px;opacity:.76;transition:opacity .3s}nav:hover,nav:focus-within{opacity:1}nav button{width:34px;height:clamp(30px,6svh,40px);display:grid;place-items:center}nav button[data-i]:before{content:'';width:5px;height:5px;border:1px solid #fffc;transition:transform .35s,background .25s}nav button[aria-current=true]:before{transform:rotate(45deg) scale(1.35);background:#fff;border-color:white;box-shadow:0 0 0 3px #5e61e3}#fit{border-top:1px solid #fff3}svg{fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;width:17px}button[aria-pressed=false] .on,button[aria-pressed=true] .off{display:none}.cue{position:absolute;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);white-space:nowrap;background:#13131bdd;color:#fafafa;border-radius:30px;padding:10px 18px;letter-spacing:.1em;font-size:11px}.piece{position:absolute;pointer-events:none;width:28px;transform:translate(-50%,-50%)}.piece{left:0;top:0;height:auto;will-change:transform,opacity}@media(min-width:700px){nav{right:auto;left:calc(100% + 24px)}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-.restore{position:absolute;z-index:2;transform:translate(-50%,-50%);display:grid;place-items:center;width:42px;height:42px;opacity:0;pointer-events:none;transition:opacity .2s}.restore.active{opacity:1;pointer-events:auto}.restore::before{content:'+';width:23px;height:23px;display:grid;place-items:center;border-radius:50%;background:#4748cde6;color:white;font:19px/1 system-ui;box-shadow:0 1px 8px #1113}.spark{position:absolute;pointer-events:none;aspect-ratio:1;will-change:transform,opacity}
+.restore{position:absolute;z-index:2;transform:translate(-50%,-50%);display:grid;place-items:center;width:42px;height:42px;opacity:0;pointer-events:none;transition:opacity .2s}.restore.active{opacity:1;pointer-events:auto}.restore::before{content:'+';width:23px;height:23px;display:grid;place-items:center;border-radius:50%;background:#4748cde6;color:white;font:19px/1 system-ui;box-shadow:0 1px 8px #1113}
+/* Preserve v1's accidental full-sheet star trails independently of the poster selector. */
+.spark{position:absolute;pointer-events:none;height:100%;object-fit:fill;will-change:transform,opacity}
 </style></head><body>
 <main aria-label="显影，四幅连续的互动海报"><div id="stage"><div class="sheet"><img class="poster" alt="显影 · 上篇"><canvas aria-hidden="true"></canvas></div><div class="sheet"><img class="poster" alt="显影 · 下篇"><canvas aria-hidden="true"></canvas><div id="fragments" hidden aria-hidden="true"></div></div></div><div id="hud">
 <nav aria-label="章节和效果"><button data-i="0" aria-label="第一幅 · 暗场" aria-current="true"></button><button data-i="1" aria-label="第二幅 · 曝光"></button><button data-i="2" aria-label="第三幅 · 蓝流"></button><button data-i="3" aria-label="第四幅 · 夜幕"></button>
@@ -139,6 +141,16 @@ vec3 drain(float t,vec3 a,vec3 b,vec3 ca,vec3 cb,vec2 matte,vec2 flower,out vec3
 #endif
 void main(){
  vec3 a=texture2D(art0,uv).rgb,b=texture2D(art1,uv).rgb;
+#ifdef UPPER
+ // The two prints share glyph positions. Isolate the saturated blue strokes
+ // on the white print before any plate displacement or grid reconstruction.
+ vec2 titlePx=uv*size;
+ float textInk=smoothstep(.135,.37,b.b-max(b.r,b.g));
+ float lettering=step(titlePx.y,545.)*max(step(titlePx.y,274.),step(326.,titlePx.x))*textInk;
+ vec2 typeCell=floor((titlePx-vec2(28.,-2.))/vec2(177.85,177.55));
+ float typePhase=smoothstep(.15,.84,phase+.13*(.5-uv.x)+.04*mod(typeCell.x+typeCell.y,3.));
+ vec3 typeColor=mix(a,b,typePhase);
+#endif
  vec3 ca=texture2D(paper0,uv).rgb,cb=texture2D(paper1,uv).rgb;
  vec2 mask=max(texture2D(map0,uv).rg,texture2D(map1,uv).rg);
  vec2 px=uv*size,delta=(uv-impact)*size;
@@ -164,6 +176,11 @@ void main(){
 #endif
  paper=mix(mix(ca,paper,smoothstep(.0,.08,phase)),cb,smoothstep(.925,1.,phase));
  art=mix(art,ruled(art,uv,phase),region);
+#ifdef UPPER
+ // Front-most print layer. Only the explicit reveal controls can hide it.
+ art=mix(art,typeColor,lettering);
+ movement*=1.-lettering;
+#endif
  float d=length((uv-hand)*size);
  float open=pressure*(1.-smoothstep(198.*pressure,295.*pressure,d));
  vec3 color=mix(art,paper,max(open,showPaper))+movement;
