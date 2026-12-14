@@ -15,7 +15,7 @@ nav{justify-items:center;padding:4px 2px;max-height:calc(100svh - 18px);overflow
 #plain .docs{display:flex;justify-content:center;gap:14px;padding:15px}
 </style></head><body>
 <main aria-label="显影，四幅连续的互动海报"><div id="stage"><div class="sheet"><img class="poster" alt="显影 · 上篇"><canvas aria-hidden="true"></canvas></div><div class="sheet"><img class="poster" alt="显影 · 下篇"><canvas aria-hidden="true"></canvas></div></div><div id="hud">
-<nav aria-label="章节、效果与设计文档"><button data-i="0" aria-label="第一幅 · 暗场" aria-current="true"></button><button data-i="1" aria-label="第二幅 · 曝光"></button><button data-i="2" aria-label="第三幅 · 蓝流"></button><button data-i="3" aria-label="第四幅 · 夜幕"></button>
+<nav aria-label="章节、效果与设计文档"><button data-i="0" aria-label="第一幅 · 曝光" aria-current="true"></button><button data-i="1" aria-label="第二幅 · 暗场"></button><button data-i="2" aria-label="第三幅 · 蓝流"></button><button data-i="3" aria-label="第四幅 · 夜幕"></button>
 <button id="fit" aria-pressed="false" aria-label="切换整图与铺满宽度"><svg viewBox="0 0 24 24"><path class="off" d="M9 3v6H3m12-6v6h6M9 21v-6H3m12 6v-6h6"/><path class="on" d="M3 9V3h6m6 0h6M3 15v6h6m6 0h6v-6"/></svg></button>
 <button id="eye" aria-label="切换底图" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M1 12Q12 -4 23 12Q12 28 1 12Z"/><circle cx="12" cy="12" r="3"/><path class="on" d="M3 3L21 21"/></svg></button>
 <button id="pause" aria-label="暂停或继续环境动画" aria-pressed="false"><svg viewBox="0 0 24 24"><path class="off" stroke-width="3" d="M8 5V19M16 5V19"/><path class="on" d="M6 4L20 12L6 20Z"/></svg></button>
@@ -226,6 +226,8 @@ const assets={"boat":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAk4AAAJHCAYA
 const $=s=>document.querySelector(s),main=$('main'),stage=$('#stage'),sheets=[...document.querySelectorAll('.sheet')],tabs=[...document.querySelectorAll('[data-i]')];
 const fit=$('#fit'),eye=$('#eye'),pause=$('#pause'),hint=$('#hint'),again=$('#again'),track=$('#track');
 const clamp=x=>Math.max(0,Math.min(1,x));
+// Preserve shader texture slots: upper plate 1 also carries the text mask.
+const readingOrder=[1,0,2,3];
 const tiles=new Float32Array([294.5,795.5,0,472.5,973.5,0,115.5,1505.5,0,472.5,1860.5,0,294.5,2039.5,0,649.5,2215.5,0]),flipped=Array(6).fill(false);
 const restores=flipped.map((_,j)=>{
  const el=document.createElement('button');el.className='restore';el.disabled=true;el.setAttribute('aria-label',`恢复蓝色方块 ${j+1}`);
@@ -236,7 +238,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let draw=[],raf=0,last=0,clock=0,paused=reduced,show=false,paper=0,lastIndex=-1,focus=0,handX=0,handY=0,tiltX=0,tiltY=0,tx=0,ty=0,pulse=2,ix=0,iy=0;
 let contact=null,held=false,moved=false,startX=0,startY=0;
 function pressed(b,v){b.setAttribute('aria-pressed',String(v))}pressed(pause,paused);
-function fallback(){if(main.hidden)return;main.hidden=true;const plain=$('#plain');plain.hidden=false;const docs=document.createElement('div');docs.className='docs';document.querySelectorAll('nav .reading').forEach(link=>docs.append(link));plain.append(docs);assets.art.forEach((src,i)=>{const img=new Image();img.alt='显影 '+(i+1);img.src=src;plain.append(img)})}
+function fallback(){if(main.hidden)return;main.hidden=true;const plain=$('#plain');plain.hidden=false;const docs=document.createElement('div');docs.className='docs';document.querySelectorAll('nav .reading').forEach(link=>docs.append(link));plain.append(docs);readingOrder.forEach((slot,i)=>{const img=new Image();img.alt='显影 '+(i+1);img.src=assets.art[slot];plain.append(img)})}
 // These four pale-blue forms are painted into both lower originals. Restore
 // them to their own plate, in 957×2433 source coordinates, before animating.
 const insets=[
@@ -274,7 +276,7 @@ async function renderer(sheet,index){
  return t=>{gl.uniform1f(u[0],t);gl.uniform1f(u[1],focus);gl.uniform1f(u[2],clock);gl.uniform1f(u[3],pulse);gl.uniform1f(u[4],paper);gl.uniform2f(u[5],handX,handY-index);gl.uniform2f(u[6],tiltX,tiltY);gl.uniform2f(u[7],ix,iy-index);if(!index)gl.uniform3fv(u[8],tiles);else{gl.uniform2fv(vessel,boatPos);gl.uniform3fv(wake,rings)}gl.drawArrays(gl.TRIANGLES,0,3);sheet.querySelector('.poster').hidden=true}
 }
 // Both canvases live in normal document flow. No spacer, pinning or simulated scrolling.
-// During the central interval the two unmodified white prints meet edge to edge.
+// Hold the white flower across the join, regardless of the paper colour.
 function timeline(){const h=stage.getBoundingClientRect().height/2,v=innerHeight,max=Math.max(1,document.documentElement.scrollHeight-v),y=scrollY>=max-1?max:Math.max(0,scrollY);
  const range=Math.max(1,Math.floor((max-Math.min(.23*v,max*.24))/2)-1);
  // Keep the blue print intact for another quarter sheet. On shorter screens
@@ -309,7 +311,7 @@ function render(now){raf=0;const dt=Math.min(.06,(now-last)/1000);last=now;
  });
  const {y,h,v,max,upper,lower}=timeline();
  sail((y+v-h)/h,dt);
- if(y<h+50)draw[0](upper);if(y+v>h-50)draw[1](lower);
+ if(y<h+50)draw[0](1-upper);if(y+v>h-50)draw[1](lower);
  const selected=upper<.5?0:y<max/2?1:lower<.5?2:3;
  if(selected!==lastIndex){tabs.forEach((b,k)=>b.setAttribute('aria-current',String(k===selected)));lastIndex=selected}
  track.style.transform=`scaleX(${y/max})`;hint.hidden=y>18;again.hidden=y<max-14;
@@ -326,7 +328,7 @@ function point(e){const r=stage.getBoundingClientRect();handX=(e.clientX-r.left)
 function ripple(){if(!paused){ix=handX;iy=handY;pulse=0}}
 // Original sparkle animation from c294c9c. Scope its coordinates to one sheet.
 function tapFX(){
- const index=handY>=1?1:0,stage=sheets[index],data=assets;
+ const index=handY>=1?1:0,stage=sheets[index],data=index===0&&timeline().upper<.5?{stars:[assets.stars[1],assets.stars[0]]}:assets;
  function sparkle(px,py,n=7){if(reduced||paused)return;for(let i=0;i<n;i++){const el=new Image(),angle=6.283*(i/n+Math.random()*.1),d=(.055+Math.random()*.12)*stage.clientWidth;el.src=data.stars[+(py>1160)];el.className='spark';el.style.cssText=`left:${px/9.57}%;top:${py/24.33}%;width:${4+Math.random()*7}%`;stage.append(el);el.animate([{transform:'translate(-50%,-50%) scale(.1)',opacity:0},{opacity:1,offset:.22},{transform:`translate(-50%,-50%) translate(${d*Math.cos(angle)}px,${d*Math.sin(angle)}px) rotate(90deg) scale(1.2)`,opacity:0}],{duration:550+Math.random()*500,easing:'ease-out'}).onfinish=()=>el.remove()}}
  sparkle(handX*957,(handY-index)*2433)
 }
@@ -339,7 +341,7 @@ stage.onpointerup=e=>{if(e.pointerId!==contact)return;point(e);contact=null;tx=t
  held=false;
  if(!moved){if(hit>=0){flipped[hit]=!flipped[hit];handX=tiles[hit*3]/957;handY=tiles[hit*3+1]/2433}tapFX()}
  request()};
-sheets.forEach((s,i)=>s.querySelector('.poster').src=assets.art[i*2]);
+sheets.forEach((s,i)=>s.querySelector('.poster').src=assets.art[readingOrder[i*2]]);
 Promise.all(sheets.map(renderer)).then(renderers=>{draw=renderers;request()}).catch(e=>{console.error(e);fallback()});
 
 </script></body></html>
