@@ -32,10 +32,12 @@
     .section-label strong { color: var(--ink); font-weight: 400; }
     .grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px; }
     .card { grid-column: span 2; border: 1px solid var(--line); border-radius: 15px; overflow: hidden; background: #10171e; transition: border-color .2s, transform .2s; }
-    .card.featured { grid-column: span 3; }
+    .card.featured { grid-column: span 2; }
+    .reveal { background: #282828 url('reveal-preview.jpg') center / cover; }
+    .reveal .number { color: white; text-shadow: 0 1px 4px #000; }
     .card:hover { border-color: #c9f17b70; transform: translateY(-4px); }
     .art { height: 205px; position: relative; overflow: hidden; isolation: isolate; display: grid; place-items: center; }
-    .featured .art { height: 255px; }
+    .featured .art { height: 205px; }
     .number { position: absolute; top: 17px; left: 19px; font-size: 10px; letter-spacing: .1em; color: #ffffff70; z-index: 2; }
     .art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 65%, #10171e); pointer-events: none; }
     .mesh { background: radial-gradient(ellipse at center, #5d4420, #181b17 70%); }
@@ -63,7 +65,7 @@
     .tag { border: 1px solid var(--line); border-radius: 5px; padding: 5px 7px; color: #adb9bc; font-size: 9px; letter-spacing: .03em; }
     footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 15px; margin-top: 65px; border-top: 1px solid var(--line); padding: 25px 0 32px; color: var(--muted); font-size: 10px; line-height: 1.8; }
     footer a:hover { color: var(--accent); }
-    @media (max-width: 850px) { .card { grid-column: span 3; } .card:last-child { grid-column: span 6; } .featured .art { height: 205px; } }
+    @media (max-width: 850px) { .card, .card.featured { grid-column: span 3; } .featured .art { height: 205px; } }
     @media (max-width: 560px) { .shell { padding: 0 20px; } header { padding: 23px 0; } .hero { padding: 55px 0 45px; } .intro { font-size: 14px; } .grid { grid-template-columns: 1fr; gap: 18px; } .card, .card.featured, .card:last-child { grid-column: auto; } .art, .featured .art { height: 210px; } .section-label { font-size: 10px; } footer { margin-top: 40px; } }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .card, .arrow { transition: none; } .card:hover, .card:hover .arrow { transform: none; } }
   </style>
@@ -82,7 +84,7 @@
         <p class="intro">A collection of interactive worlds, fluid simulations, and motion studies. Pick an experiment and play.</p>
       </section>
       <nav id="experiments" aria-label="Demo gallery">
-        <div class="section-label"><strong>Explore the collection</strong><span>01 — 05 / Five experiments</span></div>
+        <div class="section-label"><strong>Explore the collection</strong><span>01 — 06 / Six experiments</span></div>
         <div class="grid">
           <a class="card featured" href="hex_torus_neural_mesh.html">
             <div class="art mesh" aria-hidden="true"><span class="number">01 / GEOMETRY</span><div class="torus"></div></div>
@@ -103,6 +105,10 @@
           <a class="card" href="motion.html">
             <div class="art motion" aria-hidden="true"><span class="number">05 / MOTION</span><div class="reel">MOTION.</div></div>
             <div class="copy"><div class="card-head"><h2>Motion Reel 2026</h2><span class="arrow" aria-hidden="true">↗</span></div><p>A 15-second study in kinetic type, bold geometry, and sound.</p><div class="tags"><span class="tag">ANIMATION</span><span class="tag">AUDIO</span></div></div>
+          </a>
+          <a class="card" href="reveal.html">
+            <div class="art reveal" aria-hidden="true"><span class="number">06 / POSTER</span></div>
+            <div class="copy"><div class="card-head"><h2>Reveal · 显影</h2><span class="arrow" aria-hidden="true">↗</span></div><p>Swipe across a moving poster to see the artwork beneath, or tap the blue tiles to peel them away.</p><div class="tags"><span class="tag">WEBGL</span><span class="tag">TOUCH</span></div></div>
           </a>
         </div>
       </nav>
