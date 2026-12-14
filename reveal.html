@@ -127,7 +127,7 @@ void clearMooring(vec2 p,vec3 ca,vec3 cb,inout vec3 a,inout vec3 b,inout float f
  front=mix(front,max(staff,smoothstep(.0,.26,vertical)),clear);
 }
 vec3 sailing(vec3 scene,vec2 p){
- if(p.y<1350.)return scene;
+ if(p.y<1800.||vessel.y>=2605.)return scene;
  float wave=0.;
  for(int j=0;j<8;j++){
   vec3 ring=wakes[j];float age=clockTime-ring.z;
@@ -276,14 +276,15 @@ function timeline(){const h=stage.getBoundingClientRect().height/2,v=innerHeight
  return {h,v,y,max,stops:[0,range,lowerStart,max],upper:clamp(y/range),lower:clamp((y-lowerStart)/(max-lowerStart))}}
 // One trajectory across the two lower colourways. The visible waterline,
 // rather than elapsed time, determines position even when scrolling backwards.
-const boatPos=new Float32Array([1120,1652]),rings=new Float32Array(24).fill(-10);
-let ringIndex=0,lastWakeX=1120;
+// Start below the entire print, including the sprite's halo and reflection.
+const outsideY=2433+190,boatPos=new Float32Array([327,outsideY]),rings=new Float32Array(24).fill(-10);
+let ringIndex=0,lastWakeY=outsideY;
 function sail(seen){
- const t=ease((seen-.62)/.36),x=1120-793*t,y=1982-330*Math.pow(1-t,1.55);
- boatPos[0]=x;boatPos[1]=y;
- if(paused||x>1080){lastWakeX=x;return}
- if(Math.abs(x-lastWakeX)>52||(t===1&&x!==lastWakeX)){
-  rings.set([x,y+46,clock],3*ringIndex);ringIndex=(ringIndex+1)%8;lastWakeX=x;
+ const t=clamp((seen-.69)/.31),y=1982+(outsideY-1982)*(1-t)*(1-t);
+ boatPos[1]=y;
+ if(paused||y>2420){lastWakeY=y;if(y>=2605)rings.fill(-10);return}
+ if(Math.abs(y-lastWakeY)>44||(t===1&&y!==lastWakeY)){
+  rings.set([boatPos[0],y+54,clock],3*ringIndex);ringIndex=(ringIndex+1)%8;lastWakeY=y;
  }
 }
 function request(){if(!raf&&draw.length&&!document.hidden&&!main.hidden)raf=requestAnimationFrame(render)}
