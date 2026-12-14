@@ -83,21 +83,20 @@ vec3 drift(sampler2D plate,vec3 paper,vec3 art,vec2 mask,vec2 shift,float wave){
  return free*(movement+vec3(.05,.065,.145)*wave);
 }
 #ifdef UPPER
-// The same relief stays registered on both plates; each blue tile has a hinge.
+// t is the remaining white exposure (1 → 0). Every curve has a nonzero
+// slope at 1 so the very first scroll delta changes the visible plate.
+float upperPrint(float t){return t*(.35+.65*t);}
 vec3 develop(float t,vec3 a,vec3 b,vec3 ca,vec3 cb,vec2 matte,out vec3 paper){
- float ground=smoothstep(.0,.61,t+.13*(.5-uv.y));
- float relief=smoothstep(.09,.83,t+.15*(uv.x-.5));
- float figure=smoothstep(.22,.93,t+.13*(.42-uv.y));
+ float ground=t*t;
+ float relief=t*(.48+.52*t);
+ float figure=t*(.68+.32*t);
  float exposure=mix(mix(ground,relief,matte.r),figure,matte.g);
  paper=mix(ca,cb,exposure);
- vec2 cell=floor((uv*size-vec2(28.,-2.))/vec2(177.85,177.55));
- float type=smoothstep(.15,.84,t+.13*(.5-uv.x)+.04*mod(cell.x+cell.y,3.));
- vec3 composite=paper+mix(a-ca,b-cb,type);
- composite=mix(mix(a,composite,smoothstep(0.,.075,t)),b,smoothstep(.92,1.,t));
+ vec3 composite=paper+mix(a-ca,b-cb,upperPrint(t));
  for(int j=0;j<6;j++){
   vec2 center=tiles[j].xy,v=uv*size-center;
   if(box(v)<85.){
-   float f=smoothstep(.06,.445,t-float(j)*.09);
+   float f=1.-smoothstep(0.,.53,1.-t-float(j)*.085);
    float handFlip=tiles[j].z,side=cos(pi*f)*(1.-handFlip);
    vec2 local=mod(float(j),2.)<.5?v:v.yx;
    float w=abs(side);
@@ -179,8 +178,7 @@ void main(){
  vec2 titlePx=uv*size;
  float textInk=smoothstep(.135,.37,b.b-max(b.r,b.g));
  float lettering=step(titlePx.y,545.)*max(step(titlePx.y,274.),step(326.,titlePx.x))*textInk;
- vec2 typeCell=floor((titlePx-vec2(28.,-2.))/vec2(177.85,177.55));
- float typePhase=smoothstep(.15,.84,phase+.13*(.5-uv.x)+.04*mod(typeCell.x+typeCell.y,3.));
+ float typePhase=upperPrint(phase);
  float front=max(lettering,1.-texture2D(foreground,uv).a);
  vec3 typeColor=mix(a,b,typePhase);
 #else
@@ -209,8 +207,8 @@ void main(){
 #else
  vec3 art=drain(phase,a,b,ca,cb,texture2D(map0,flower).rg,paper);
  art=sailing(art,px);
-#endif
  paper=mix(mix(ca,paper,smoothstep(.0,.08,phase)),cb,smoothstep(.925,1.,phase));
+#endif
  // Composite both sheets' original type and score lines last, in fixed UVs.
  art=mix(art,typeColor,front);
  movement*=1.-front;
@@ -279,10 +277,12 @@ async function renderer(sheet,index){
 // Hold the white flower across the join, regardless of the paper colour.
 function timeline(){const h=stage.getBoundingClientRect().height/2,v=innerHeight,max=Math.max(1,document.documentElement.scrollHeight-v),y=scrollY>=max-1?max:Math.max(0,scrollY);
  const range=Math.max(1,Math.floor((max-Math.min(.23*v,max*.24))/2)-1);
+ // Finish the opening exposure early, independently of the lower print's dwell.
+ const intro=Math.min(range,.32*h,.48*v);
  // Keep the blue print intact for another quarter sheet. On shorter screens
  // also wait for the lower petals to enter before starting the dark exposure.
  const lowerStart=Math.min(max*.80,Math.max(max-range+.25*h,1.76*h-v));
- return {h,v,y,max,stops:[0,range,lowerStart,max],upper:clamp(y/range),lower:clamp((y-lowerStart)/(max-lowerStart))}}
+ return {h,v,y,max,stops:[0,intro,lowerStart,max],upper:clamp(y/intro),lower:clamp((y-lowerStart)/(max-lowerStart))}}
 // One trajectory across the two lower colourways. The visible waterline,
 // rather than elapsed time, determines position even when scrolling backwards.
 // Start below the entire print, including the sprite's halo and reflection.
