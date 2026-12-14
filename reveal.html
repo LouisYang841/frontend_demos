@@ -278,9 +278,13 @@ function timeline(){const h=stage.getBoundingClientRect().height/2,v=innerHeight
 // rather than elapsed time, determines position even when scrolling backwards.
 // Start below the entire print, including the sprite's halo and reflection.
 const outsideY=2433+190,boatPos=new Float32Array([327,outsideY]),rings=new Float32Array(24).fill(-10);
-let ringIndex=0,lastWakeY=outsideY;
-function sail(seen){
- const t=clamp((seen-.69)/.31),y=1982+(outsideY-1982)*(1-t)*(1-t);
+let ringIndex=0,lastWakeY=outsideY,voyage=0;
+function sail(seen,dt){
+ // Delay only the boat. A fast flick still gets a visible, unhurried arrival.
+ const target=clamp((seen-.85)/.15);
+ if(paused||seen<.7)voyage=target;
+ else voyage=Math.max(voyage-dt*2.2,Math.min(target,voyage+dt*.78));
+ const t=voyage,y=1982+(outsideY-1982)*(1-t)*(1-t);
  boatPos[1]=y;
  if(paused||y>2420){lastWakeY=y;if(y>=2605)rings.fill(-10);return}
  if(Math.abs(y-lastWakeY)>44||(t===1&&y!==lastWakeY)){
@@ -297,7 +301,8 @@ function render(now){raf=0;const dt=Math.min(.06,(now-last)/1000);last=now;
   const visible=v&&tiles[k]>.82&&!show,button=restores[j];if(button.disabled===visible){button.disabled=!visible;button.classList.toggle('active',visible)}
  });
  const {y,h,v,max,upper,lower}=timeline();
- if(y<h+50)draw[0](upper);if(y+v>h-50){sail((y+v-h)/h);draw[1](lower);ink(lower)}
+ sail((y+v-h)/h,dt);
+ if(y<h+50)draw[0](upper);if(y+v>h-50){draw[1](lower);ink(lower)}
  const selected=upper<.5?0:y<max/2?1:lower<.5?2:3;
  if(selected!==lastIndex){tabs.forEach((b,k)=>b.setAttribute('aria-current',String(k===selected)));lastIndex=selected}
  track.style.transform=`scaleX(${y/max})`;hint.hidden=y>18;again.hidden=y<max-14;
