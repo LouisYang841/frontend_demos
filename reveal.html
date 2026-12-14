@@ -16,17 +16,22 @@ uniform vec3 boxes[6];
 const vec2 size=vec2(957.,2433.);
 void main(){
  vec2 p=uv*size,delta=p-point;float r=length(delta),t=clockTime;
+ // Keep p in poster space. Only the clean plate gets displaced coordinates.
  vec2 mask=texture2D(depth,uv).rg;
- float flow=mask.x,body=mask.y;
- vec2 drift=vec2(sin(p.y*.007-t*1.5)*8.,cos(p.x*.006-t*1.2)*5.)*flow+vec2(3.*sin(t*.83+p.y*.003),4.*cos(t*.95+p.x*.004))*body;
+ float freeArea=1.-smoothstep(.015,.29,mask.r);
+ vec2 drift=vec2(sin(p.y*.007-t*1.5)*5.,cos(p.x*.006-t*1.2)*4.);
  float ripple=sin(r*.042-pulse*12.)*exp(-abs(r-pulse*600.)*.009)*max(0.,1.-pulse*.67);
- vec2 shift=motion*drift+tilt*(flow*18.+body*7.)+delta/(r+1.)*(ripple*9.+lens*exp(-r*r/43000.)*12.);
- vec2 edge=min(p,size-p);p-=shift*smoothstep(0.,55.,min(edge.x,edge.y));
- vec2 q=p;float expose=0.,shine=0.;
+ vec2 shift=(motion*drift+tilt*9.)*(.65+.35*mask.g)+delta/(r+1.)*(ripple*9.+lens*exp(-r*r/43000.)*12.);
+ vec2 edge=min(p,size-p);
+ vec2 bgUV=uv-shift/size*freeArea*smoothstep(0.,55.,min(edge.x,edge.y));
+ // Protect the subject at both ends of the lookup, including its silhouette.
+ bgUV=mix(bgUV,uv,smoothstep(.015,.29,texture2D(depth,bgUV).r));
+ vec2 q=p;float expose=0.,shine=0.,tileMask=0.;
  for(int i=0;i<6;i++){
   vec3 box=boxes[i];vec2 local=p-box.xy;float f=box.z;
   float dist=max(abs(local.x),abs(local.y));
   if(dist<87.){
+   tileMask=1.-smoothstep(81.,84.,dist);
    float width=81.*(1.-f);
    float folded=smoothstep(width-1.,width+1.,abs(local.x));
    expose=(1.-smoothstep(82.,87.,dist))*smoothstep(0.,.08,f)*max(folded,smoothstep(.94,1.,f));
@@ -35,9 +40,19 @@ void main(){
   }
  }
  float radius=270.*lens;float reveal=lens*(1.-smoothstep(radius-60.,radius+18.,r));
- vec3 printColor=texture2D(art,q/size).rgb+shine;
- vec3 baseColor=texture2D(clean,p/size).rgb;
- vec3 color=mix(printColor,baseColor,max(showBase,max(expose,reveal)));
+ vec3 printColor=texture2D(art,q/size).rgb;
+ vec3 still=texture2D(clean,uv).rgb;
+ vec3 baseColor=texture2D(clean,bgUV).rgb;
+ // The artwork has a roughly 178px lattice. Keep the original ink at each line,
+ // including low-contrast strokes that a colour-difference key alone can miss.
+ vec2 cell=vec2(177.85,177.55);
+ vec2 line=abs(mod(p-vec2(28.5,175.8)+cell*.5,cell)-cell*.5);
+ float paper=smoothstep(4.,7.,min(line.x,line.y));
+ vec3 diff=abs(printColor-still);
+ float ink=smoothstep(.045,.15,max(diff.r,max(diff.g,diff.b)));
+ float background=paper*(1.-ink)*freeArea*(1.-tileMask);
+ vec3 composed=mix(printColor,baseColor,background)+shine;
+ vec3 color=mix(composed,baseColor,max(showBase,max(expose,reveal)));
  color+=vec3(.15,.19,.6)*lens*(1.-smoothstep(0.,4.,abs(r-radius)))*.65;
  gl_FragColor=vec4(color,1.);
 }
