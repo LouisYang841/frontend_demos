@@ -102,7 +102,7 @@
   render(progress);
  }
  $('#styleToggle').onclick=()=>open(true);$('#done').onclick=()=>open(false);
- $('#reset').onclick=()=>{if(selected<0){configs=data.map(base);typeTone(0)}else configs[selected]=base();save();controls();redraw()};
+ $('#reset').onclick=()=>{if(selected<0){configs=data.map(base);typeTone(0);asciiWater.reset()}else configs[selected]=base();save();controls();redraw()};
  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)open(false)});
  const coords=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(marks.getScreenCTM().inverse());
  labels.forEach((g,i)=>{

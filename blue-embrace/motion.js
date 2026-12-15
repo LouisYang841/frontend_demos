@@ -15,11 +15,13 @@ const hands=[...document.querySelectorAll('.hand')].map(img=>{
  return {img,x,y,ax,ay,bearing:bearing*Math.PI/180,start,end};
 });
 let ready=false,progress=-1,dirty=true,lastWave=-100;
-function drawHands(t){
+function drawHands(t,emit=false){
  ink.clearRect(0,0,1713,2400);
  for(const hand of hands){
   const {img,x,y,ax,ay,bearing,start,end}=hand;
   const p=smooth((t-start)/(end-start));
+  if(emit)asciiWater.wrist(hand,p);
+  else hand.lastReach=p;
   if(!p)continue;
   // Compress along the forearm, never translate the wrist. At full extension this is identity.
   ink.save();
@@ -83,22 +85,25 @@ function surface(ms){
     const {x,y,nx,ny,s}=pts[i];
     const d=1+travel*(age+.07*Math.sin(s*freq+seed*12-age*6)+.05*Math.sin(Math.PI*i/pts.length));
     const u=x+nx*d,v=y+ny*d;
-    if(i===begin)sea.moveTo(u,v);else sea.quadraticCurveTo(px,py,(px+u)/2,(py+v)/2);
+    if(asciiWater.mode!==2)asciiWater.edge(u,v,sea.globalAlpha);
+    if(asciiWater.mode!==0){if(i===begin)sea.moveTo(u,v);else sea.quadraticCurveTo(px,py,(px+u)/2,(py+v)/2);}
     px=u;py=v;
    }
-   sea.stroke();
+   if(asciiWater.mode!==0)sea.stroke();
   }
  }
 }
 function water(ms){
  drift.style.transform=`translateY(${.28*Math.sin(ms*2*Math.PI/7200)}%)`;
  sea.clearRect(0,0,850,1190);
+ asciiWater.begin(drift);
  surface(ms);
+ asciiWater.draw(ms);
 }
-function render(t){
+function render(t,emit=false){
  progress=t;
  const preview=root.contains('editing');
- if(ready)drawHands(preview?1:t);
+ if(ready)drawHands(preview?1:t,emit&&!preview);
  const reveal=preview?1:clamp((t-.73)/.25);
  zones.forEach((el,i)=>{const a=smooth((reveal-drawOrder[i]*.06)/.48);frames[i].style.setProperty('--ink',a);$('#brackets').children[i]?.style.setProperty('--ink',a);el.tabIndex=reveal>.75?0:-1});
  marks.style.setProperty('--ink',smooth((reveal-.24)/.58));notes.style.opacity=smooth((reveal-.52)/.48);
@@ -128,7 +133,7 @@ function tick(ms){
   dirty=false;
   const page=document.documentElement;
   const t=clamp(scrollY/Math.max(1,page.scrollHeight-page.clientHeight));
-  if(t!==progress){resetZoom();render(t)}
+  if(t!==progress){resetZoom();render(t,true)}
  }
  if(ms-lastWave>=32){lastWave=ms;water(ms)}
  requestAnimationFrame(tick);
