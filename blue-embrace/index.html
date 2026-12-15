@@ -35,6 +35,14 @@ footer{font-size:12px;padding:8px 0 18px;gap:14px}#phase{letter-spacing:.06em}.r
 <div class="viewport">
 <div class="poster" role="group" aria-label="向下滚动，六只蓝色的手从海中伸出，逐渐抱住主角">
 <img src="layers/1.jpg" alt="">
+<svg id="typeField" viewBox="0 0 850 1190" role="img" aria-label="You look lonely" preserveAspectRatio="none">
+ <text x="18" y="394" textLength="814" lengthAdjust="spacingAndGlyphs">YOU</text>
+ <text x="18" y="772" textLength="814" lengthAdjust="spacingAndGlyphs">LOOK</text>
+ <text x="18" y="1150" textLength="814" lengthAdjust="spacingAndGlyphs">LONELY</text>
+</svg>
+<svg id="signature" viewBox="0 0 850 1190" aria-label="＠GoodTeaIce 2026">
+ <text transform="translate(45 333) rotate(-6)"><tspan class="at">＠</tspan>GoodTeaIce<tspan class="year" x="121" y="26">2026</tspan></text>
+</svg>
 <div class="drift">
 <canvas id="sea" width="850" height="1190" aria-hidden="true"></canvas>
 <img id="hero" src="layers/2.png" alt="漂浮在蓝海中的人物">
@@ -72,6 +80,7 @@ footer{font-size:12px;padding:8px 0 18px;gap:14px}#phase{letter-spacing:.06em}.r
 <aside id="studio" hidden aria-label="标注样式编辑器">
  <div class="bar"><b>标注样式</b><small id="hint">拖动文字调整位置</small><button id="reset">还原</button><button id="done">完成</button></div>
  <div id="targets"></div>
+ <div id="typeOptions" class="options"><strong>底字</strong><button>冰白</button><button>深蓝</button><button>线框</button><button>关闭</button></div>
  <div id="choices"></div>
 </aside>
 <script src="outline.js"></script>

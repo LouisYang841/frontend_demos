@@ -13,6 +13,14 @@
  try{const saved=JSON.parse(localStorage.getItem(storage));if(saved?.length===6)configs=saved}catch{}
  const save=()=>{try{localStorage.setItem(storage,JSON.stringify(configs))}catch{}};
  const panel=$('#studio'),leaders=$('#leaders'),brackets=$('#brackets');
+ const tones=[...document.querySelectorAll('#typeOptions button')];
+ function typeTone(n){
+  $('#typeField').dataset.tone=n;
+  tones.forEach((button,i)=>button.setAttribute('aria-pressed',i===n));
+  try{localStorage.setItem('blue.type',n)}catch{}
+ }
+ let initial=0;try{initial=Number(localStorage.getItem('blue.type'))||0}catch{}
+ typeTone(initial);tones.forEach((button,i)=>button.onclick=()=>typeTone(i));
  function svg(parent,name,attrs,content){const el=document.createElementNS('http://www.w3.org/2000/svg',name);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);if(content!==undefined)el.textContent=content;parent.append(el);return el}
  const labels=data.map((a,i)=>svg(notes,'g',{class:'label','data-i':i}));
  const wires=data.map(()=>svg(leaders,'path',{pathLength:1,fill:'none'}));
@@ -94,7 +102,7 @@
   render(progress);
  }
  $('#styleToggle').onclick=()=>open(true);$('#done').onclick=()=>open(false);
- $('#reset').onclick=()=>{if(selected<0)configs=data.map(base);else configs[selected]=base();save();controls();redraw()};
+ $('#reset').onclick=()=>{if(selected<0){configs=data.map(base);typeTone(0)}else configs[selected]=base();save();controls();redraw()};
  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)open(false)});
  const coords=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(marks.getScreenCTM().inverse());
  labels.forEach((g,i)=>{

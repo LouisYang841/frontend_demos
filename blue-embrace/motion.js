@@ -101,6 +101,10 @@ function render(t){
  const preview=root.contains('editing');
  if(ready)drawHands(preview?1:t);
  const reveal=preview?1:clamp((t-.73)/.25);
+ const fade=preview?1:root.contains('clean')?0:smooth((t-.60)/.34);
+ const field=$('#typeField');
+ field.style.setProperty('--paper',.9-.68*fade);
+ field.style.setProperty('--outline',.92-.57*fade);
  zones.forEach((el,i)=>{const a=smooth((reveal-drawOrder[i]*.06)/.48);frames[i].style.setProperty('--ink',a);$('#brackets').children[i]?.style.setProperty('--ink',a);el.tabIndex=reveal>.75?0:-1});
  marks.style.setProperty('--ink',smooth((reveal-.24)/.58));notes.style.opacity=smooth((reveal-.52)/.48);
  root.toggle('still',reveal>.75);

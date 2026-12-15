@@ -1,3 +1,9 @@
+@font-face{font-family:InterTight;src:url(fonts/inter-tight.woff2) format('woff2');font-weight:900;font-display:swap}
+#typeField{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none;fill:#f0f4ff;font:900 478px InterTight,Arial,sans-serif;letter-spacing:-.045em;opacity:var(--paper,.9)}
+#typeField[data-tone="1"]{fill:#061243}#typeField[data-tone="2"]{fill:none;stroke:#f1f7ff;stroke-width:3;opacity:var(--outline,.92)}#typeField[data-tone="3"]{display:none}
+#signature{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none;fill:white;stroke:#0051fe;stroke-width:3.6;stroke-linejoin:round;paint-order:stroke fill;font:700 33px Caveat,cursive}
+#signature .at{font:500 24px system-ui,sans-serif}#signature .year{font:600 23px Caveat,cursive;letter-spacing:.04em}
+#typeOptions{border-bottom-color:#ffffff35}#typeOptions strong{color:#dfff82}
 @font-face{font-family:JetBrains;src:url(fonts/jetbrains-mono.woff2) format('woff2');font-weight:100 800;font-display:swap}
 @font-face{font-family:Caveat;src:url(fonts/caveat.woff2) format('woff2');font-weight:400 700;font-display:swap}
 .marks{stroke-width:1;overflow:visible}.marks rect{stroke-opacity:.82}.marks text{fill:currentColor;stroke:none;font-family:JetBrains,monospace;white-space:pre}.marks .tag{font-size:10px;font-weight:500;opacity:.92}.marks #brackets path{stroke-width:2.25;stroke-dasharray:none;stroke-dashoffset:0}.marks #leaders path{stroke-opacity:.77;stroke-linecap:round;stroke-linejoin:round}.marks .label{user-select:none}
