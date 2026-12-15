@@ -4,6 +4,8 @@ const asciiWater=(()=>{
  const buttons=[...document.querySelectorAll('#waterOptions button')];
  const hash=(a,b,c)=>{const s=Math.sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return s-Math.floor(s)};
  const glyphs='.:+*',waves=[],trail=[];
+ // Ripple rings travel ~50% farther before fading.
+ const RING_SPEED=1.3,RING_LIFE=1.15;
  let W,H,cw,ch,cols,rows,D,particles,mode=0,originX,originY,sx,sy,down;
  function choose(n){
   mode=n;buttons.forEach((b,i)=>b.setAttribute('aria-pressed',n===i));
@@ -43,7 +45,7 @@ const asciiWater=(()=>{
   const crossed=[.045,.43,.86].some(v=>(last<v)!==(p<v));
   if(!crossed)return;
   hand.lastSplash=t0;
-  waves.push({u:hand.ax*850/1713,v:hand.ay*1190/2400,t0,sp:Math.min(110,Math.max(67,W*.17)),strength:p>last?.77:.56});
+  waves.push({u:hand.ax*850/1713,v:hand.ay*1190/2400,t0,sp:Math.min(110,Math.max(67,W*.17))*RING_SPEED,strength:p>last?.77:.56});
   if(waves.length>16)waves.shift();
  }
  // Sample in screen space, not page space: inertia must not generate new wakes.
@@ -83,8 +85,8 @@ const asciiWater=(()=>{
    ctx.fillText(p.c,p.x+Math.sin(t*.4+p.ph)*8,H+10-((p.y+p.v*t)%(H+20)));
   }
   for(let i=waves.length-1;i>=0;i--){
-   const rp=waves[i],age=t-rp.t0;if(age>3.2){waves.splice(i,1);continue}
-   const hand=rp.u!==undefined,life=hand?1.6:2.6;
+   const rp=waves[i],age=t-rp.t0;if(age>3.2*RING_LIFE){waves.splice(i,1);continue}
+   const hand=rp.u!==undefined,life=(hand?1.6:2.6)*RING_LIFE;
    const x=hand?originX+rp.u*sx:rp.x,y=hand?originY+rp.v*sy:rp.y;
    for(let q=0;q<(hand?2:3);q++){
     const a=age-q*.28;if(a<=0||a>=life)continue;
@@ -119,7 +121,7 @@ const asciiWater=(()=>{
   if(!p.moving&&(p.zone||Math.abs(scrollY-p.scroll)>3))return;
   if(p.moving&&performance.now()-p.time>220)return;
   const t0=performance.now()/1000;
-  waves.push({x:p.x,y:p.y,t0,sp:p.moving?85:Math.min(210,Math.max(118,Math.min(W,H)*.29)),strength:p.moving?.42+.22*p.power:1});
+  waves.push({x:p.x,y:p.y,t0,sp:(p.moving?85:Math.min(210,Math.max(118,Math.min(W,H)*.29)))*RING_SPEED,strength:p.moving?.42+.22*p.power:1});
   if(waves.length>16)waves.shift();
  }
  // Chrome cancels pointer events on native pan. Passive touch events keep following
