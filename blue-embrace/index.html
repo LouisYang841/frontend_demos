@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0051fe">
 <title>蓝色拥抱 / HOLD ME BELOW</title>
+<link rel="preload" href="layers/2.webp" as="image" type="image/webp" fetchpriority="high">
 <style>
 *{box-sizing:border-box}html{background:#0051fe;overscroll-behavior-y:none}body{margin:0;height:380vh;height:380svh;color:white;font:13px system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 main{position:fixed;inset:0;height:100vh;height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-width:900px;margin:auto;overflow:hidden}
@@ -13,7 +14,7 @@ header{padding:20px 0 8px;font:11px monospace;letter-spacing:.1em}header b{font:
 header i{display:inline-block;height:7px;width:7px;border-radius:50%;background:#ddff67;margin-right:8px;box-shadow:0 0 10px #daff7188}
 .viewport{container-type:size;display:grid;place-items:center;overflow:hidden;position:relative}
 .poster{position:relative;isolation:isolate;width:min(100cqw,71.42857cqh);aspect-ratio:5/7;transition:transform .65s cubic-bezier(.22,.72,.18,1);transform:translate(var(--x,0%),var(--y,0%)) scale(var(--z,1))}
-img,canvas,.drift,.marks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none}.drift{will-change:transform}.hand{display:none}
+img,canvas,.drift,.marks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none}.drift{will-change:transform}.hand{display:none}picture{display:contents}
 button{background:none;border:0;color:inherit;font:inherit;padding:0;cursor:pointer;touch-action:manipulation;min-height:42px}button:focus-visible{outline:1px solid #daff71;outline-offset:3px}
 .zone{position:absolute;min-height:0;cursor:zoom-in;pointer-events:none;border:0;border-radius:0}
 .still:not(.zoom):not(.clean) .zone{pointer-events:auto}.zone:active{background:#fff3}.zoom .viewport{cursor:zoom-out}.clean .zone,.clean .marks{visibility:hidden}
@@ -33,7 +34,7 @@ footer{font-size:12px;padding:8px 0 18px;gap:14px}#phase{letter-spacing:.06em}.r
 <main>
 <header><div><b>蓝色拥抱</b><small>HOLD ME BELOW</small></div><div><i></i><span id="chapter">01 / 04</span></div></header>
 <div class="viewport">
-<img src="layers/1.jpg" alt="">
+<picture><source type="image/webp" srcset="layers/1.webp"><img src="layers/1.jpg" alt=""></picture>
 <canvas id="asciiSea" aria-hidden="true"></canvas>
 <div class="poster" role="group" aria-label="轻点海面泛起字符水波，向下滚动，六只蓝色的手从海中伸出，逐渐抱住主角">
 <svg id="typeField" viewBox="0 0 850 1190" role="img" aria-label="You look lonely" preserveAspectRatio="none">
@@ -48,14 +49,14 @@ footer{font-size:12px;padding:8px 0 18px;gap:14px}#phase{letter-spacing:.06em}.r
 </svg>
 <div class="drift">
 <canvas id="sea" width="850" height="1190" aria-hidden="true"></canvas>
-<img id="hero" src="layers/2.png" alt="漂浮在蓝海中的人物">
+<picture><source type="image/webp" srcset="layers/2.webp"><img id="hero" src="layers/2.png" alt="漂浮在蓝海中的人物" fetchpriority="high"></picture>
 <canvas id="embrace" width="1713" height="2400" aria-hidden="true"></canvas>
-<img class="hand" src="layers/hand20.png" alt="" data-cue="790 520 1120 647 180 .49 .86">
-<img class="hand" src="layers/hand30.png" alt="" data-cue="320 1210 408 1271 53 .13 .46">
-<img class="hand" src="layers/hand31.png" alt="" data-cue="1200 1210 1322 1280 128 .19 .52">
-<img class="hand" src="layers/hand40.png" alt="" data-cue="620 1040 683 1134 32 .35 .73">
-<img class="hand" src="layers/hand41.png" alt="" data-cue="900 1350 1154 1430 155 .27 .65">
-<img class="hand" src="layers/hand50.png" alt="" data-cue="490 1500 545 1850 -37 .025 .42">
+<picture><source type="image/webp" srcset="layers/hand20.webp"><img class="hand" src="layers/hand20.png" alt="" data-cue="790 520 1120 647 180 .49 .86"></picture>
+<picture><source type="image/webp" srcset="layers/hand30.webp"><img class="hand" src="layers/hand30.png" alt="" data-cue="320 1210 408 1271 53 .13 .46"></picture>
+<picture><source type="image/webp" srcset="layers/hand31.webp"><img class="hand" src="layers/hand31.png" alt="" data-cue="1200 1210 1322 1280 128 .19 .52"></picture>
+<picture><source type="image/webp" srcset="layers/hand40.webp"><img class="hand" src="layers/hand40.png" alt="" data-cue="620 1040 683 1134 32 .35 .73"></picture>
+<picture><source type="image/webp" srcset="layers/hand41.webp"><img class="hand" src="layers/hand41.png" alt="" data-cue="900 1350 1154 1430 155 .27 .65"></picture>
+<picture><source type="image/webp" srcset="layers/hand50.webp"><img class="hand" src="layers/hand50.png" alt="" data-cue="490 1500 545 1850 -37 .025 .42"></picture>
 <svg class="marks" viewBox="0 0 850 1190" aria-label="局部标注">
  <rect pathLength="1" x="315.9" y="79.1" width="241.6" height="274.9"/>
  <rect pathLength="1" x="74" y="697.5" width="119" height="143.5"/>
