@@ -91,8 +91,7 @@ function surface(ms){
  }
 }
 function water(ms){
- const cycle=ms/18000,phase=cycle*Math.PI*2;
- drift.style.transform=`translate(${.37*Math.sin(phase*2)}%,${.91*Math.sin(phase*3)+.24*Math.sin(phase*6)}%) rotate(${.67*Math.sin(phase*2)}deg)`;
+ drift.style.transform=`translateY(${.28*Math.sin(ms*2*Math.PI/7200)}%)`;
  sea.clearRect(0,0,850,1190);
  surface(ms);
 }
@@ -101,10 +100,6 @@ function render(t){
  const preview=root.contains('editing');
  if(ready)drawHands(preview?1:t);
  const reveal=preview?1:clamp((t-.73)/.25);
- const fade=preview?1:root.contains('clean')?0:smooth((t-.60)/.34);
- const field=$('#typeField');
- field.style.setProperty('--paper',.9-.68*fade);
- field.style.setProperty('--outline',.92-.57*fade);
  zones.forEach((el,i)=>{const a=smooth((reveal-drawOrder[i]*.06)/.48);frames[i].style.setProperty('--ink',a);$('#brackets').children[i]?.style.setProperty('--ink',a);el.tabIndex=reveal>.75?0:-1});
  marks.style.setProperty('--ink',smooth((reveal-.24)/.58));notes.style.opacity=smooth((reveal-.52)/.48);
  root.toggle('still',reveal>.75);
