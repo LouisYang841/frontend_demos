@@ -13,9 +13,19 @@ nav{justify-items:center;padding:4px 2px;max-height:calc(100svh - 18px);overflow
 @media(min-width:700px){nav{left:min(calc(100% + 24px),calc(50% + 50vw - 52px))}}
 @media(max-height:330px){nav{grid-template-columns:repeat(2,38px);grid-template-rows:repeat(5,1fr);grid-auto-flow:column;left:auto;right:5px}.reading{min-height:36px}}
 @supports not (height:1svh){#hud,#stage{max-width:520px}nav{max-height:94vh}}
+#loading{display:none;position:fixed;inset:0;z-index:8;place-items:center;padding:24px;background:#1a1a1c;color:#fff;text-align:center}
+main.loading #loading{display:grid}
+#loading .loadcard{display:grid;justify-items:center;gap:14px;width:min(72vw,300px)}
+#loading strong{font:600 15px/1 system-ui,sans-serif;letter-spacing:.24em}
+#loading small{font:11px/1.4 ui-monospace,monospace;letter-spacing:.08em;opacity:.72}
+#loading .loadbar{width:100%;height:2px;background:#ffffff2b;overflow:hidden}
+#loading .loadbar i{display:block;width:100%;height:100%;background:#898cff;transform:scaleX(0);transform-origin:left;transition:transform .25s ease}
+#loading output{font:11px/1 ui-monospace,monospace;letter-spacing:.08em;color:#c9caff}
 #debug{display:none;position:fixed;left:6px;top:6px;max-width:90%;background:#14141cee;border:1px solid #fff6;padding:10px;white-space:pre-line;pointer-events:none;z-index:9;font:12px/1.6 monospace}#debug:target{display:block}
-</style></head><body>
-<main class="basic" aria-label="显影，四幅连续的互动海报"><div id="stage">
+</style><noscript><style>main.loading #loading{display:none!important}</style></noscript></head><body>
+<main class="basic loading" aria-label="显影，四幅连续的互动海报">
+<div id="loading" aria-label="正在加载显影"><div class="loadcard"><strong>显影 · 四联</strong><small id="loadingStep">正在载入画面</small><div class="loadbar" id="loadingMeter" role="progressbar" aria-label="加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="loadingBar"></i></div><output id="loadingPct">0%</output></div></div>
+<div id="stage">
 <div class="sheet"><img class="poster" src="reveal-assets/print-1.jpg" alt="显影，第一幅 · 曝光" fetchpriority="high"><canvas aria-hidden="true"></canvas></div>
 <img class="extra" src="reveal-assets/print-0.jpg" loading="lazy" alt="显影，第二幅 · 暗场">
 <div class="sheet"><img class="poster" src="reveal-assets/print-2.jpg" loading="lazy" alt="显影，第三幅 · 蓝流"><canvas aria-hidden="true"></canvas></div>
@@ -244,6 +254,15 @@ const info=window.revealInfo||function(){};
 let stopped=false;const cleanups=[];
 const fit=$('#fit'),eye=$('#eye'),pause=$('#pause'),hint=$('#hint'),again=$('#again'),track=$('#track');
 const clamp=x=>Math.max(0,Math.min(1,x));
+const loadingSources=[...new Set([].concat(assets.art,assets.clean,assets.mask,assets.motion,assets.foreground,assets.boat))];
+const loadedSources=new Set(),loadingMeter=$('#loadingMeter'),loadingBar=$('#loadingBar'),loadingPct=$('#loadingPct'),loadingStep=$('#loadingStep');
+function loadingUpdate(src){
+ if(src)loadedSources.add(src);
+ const total=Math.max(1,loadingSources.length),done=loadedSources.size,shown=Math.min(99,Math.round(done/total*100));
+ loadingBar.style.transform=`scaleX(${shown/100})`;loadingPct.textContent=shown+'%';loadingMeter.setAttribute('aria-valuenow',String(shown));
+ loadingStep.textContent=done>=total?'正在准备画布':`正在载入画面 ${done} / ${total}`;
+}
+loadingUpdate();
 // Preserve shader texture slots: upper plate 1 also carries the text mask.
 const readingOrder=[1,0,2,3];
 const tiles=new Float32Array([294.5,795.5,0,472.5,973.5,0,115.5,1505.5,0,472.5,1860.5,0,294.5,2039.5,0,649.5,2215.5,0]),flipped=Array(6).fill(false);
@@ -258,7 +277,7 @@ let contact=null,held=false,moved=false,startX=0,startY=0;
 function pressed(b,v){b.setAttribute('aria-pressed',String(v))}pressed(pause,paused);
 function fallback(reason){
  if(stopped)return;stopped=true;cancelAnimationFrame(raf);draw=[];
- main.classList.add('basic');baseline.forEach(img=>{img.hidden=false;img.loading='eager'});
+ main.classList.add('basic');main.classList.remove('loading');baseline.forEach(img=>{img.hidden=false;img.loading='eager'});
  $('#status').textContent='显影 · 静态四联';info('静态模式：'+(reason.message||reason.type||reason));
  cleanups.forEach(fn=>fn());
 }
@@ -268,8 +287,7 @@ function loadImage(src){return new Promise((resolve,reject)=>{
 // Allow HTTP downloads to overlap, but only upload one texture at a time.
 function preloadTextures(){
  if(assets.art[0].indexOf('data:')===0)return;
- const sources=[].concat(assets.art,assets.clean,assets.mask,assets.motion,assets.foreground,assets.boat);
- sources.forEach(src=>{const link=document.createElement('link');link.rel='preload';link.as='image';link.href=src;document.head.appendChild(link)})
+ loadingSources.forEach(src=>{const link=document.createElement('link');link.rel='preload';link.as='image';link.onload=()=>loadingUpdate(src);link.href=src;document.head.appendChild(link)})
 }
 // These four pale-blue forms are painted into both lower originals. Restore
 // them to their own plate, in 957×2433 source coordinates, before animating.
@@ -321,6 +339,7 @@ async function renderer(sheet,index){
   }
   gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(T,gl.createTexture());for(const wrap of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(T,wrap,gl.CLAMP_TO_EDGE);gl.texParameteri(T,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texImage2D(T,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);
   const err=gl.getError();if(err!==gl.NO_ERROR)throw Error('纹理 '+key+' / GL '+err);
+  loadingUpdate(sources[i]);
  }
  tmp.width=1;const vessel=loc('vessel'),wake=loc('wakes[0]');const u=['phase','pressure','clockTime','pulse','showPaper','hand','tilt','impact','tiles[0]'].map(loc);
  let firstDraw=true;
@@ -408,8 +427,9 @@ async function boot(){
  const progress=clamp(scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight));
  draw=[upper,lower];main.classList.remove('basic');
  if(progress>0)window.scrollTo(0,progress*timeline().max);
- const state=timeline();upper(1-state.upper);lower(state.lower);info('WebGL 就绪');request();
+ const state=timeline();upper(1-state.upper);lower(state.lower);main.classList.remove('loading');info('WebGL 就绪');request();
 }
 boot().catch(fallback);
-
-</script></body></html>
+window.__revealStarted=true;
+</script>
+<script>if(!window.__revealStarted)document.querySelector('main').classList.remove('loading');</script></body></html>
