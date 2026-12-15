@@ -3,11 +3,11 @@ const asciiWater=(()=>{
  const view=document.querySelector('.viewport'),cv=document.querySelector('#asciiSea'),ctx=cv.getContext('2d');
  const buttons=[...document.querySelectorAll('#waterOptions button')];
  const hash=(a,b,c)=>{const s=Math.sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return s-Math.floor(s)};
- const glyphs='.:+*',waves=[];
+ const glyphs='.:+*',waves=[],trail=[];
  let W,H,cw,ch,cols,rows,D,particles,mode=0,originX,originY,sx,sy,down;
  function choose(n){
   mode=n;buttons.forEach((b,i)=>b.setAttribute('aria-pressed',n===i));
-  cv.hidden=n===2;waves.length=0;
+  cv.hidden=n===2;waves.length=trail.length=0;down=null;
   try{localStorage.setItem('blue.water',n)}catch{}
  }
  try{mode=Number(localStorage.getItem('blue.water'))||0}catch{}
@@ -46,6 +46,34 @@ const asciiWater=(()=>{
   waves.push({u:hand.ax*850/1713,v:hand.ay*1190/2400,t0,sp:Math.min(110,Math.max(67,W*.17)),strength:p>last?.77:.56});
   if(waves.length>16)waves.shift();
  }
+ // Sample in screen space, not page space: inertia must not generate new wakes.
+ function stroke(p,x,y,now){
+  const dx=x-p.x,dy=y-p.y,dist=Math.hypot(dx,dy);
+  if(dist<(p.moving?4:8))return;
+  const dt=Math.max(1,now-p.time),power=Math.min(1,dist/dt/1.45);
+  const n=Math.min(160,Math.ceil(dist/5));
+  for(let j=1;j<=n;j++){
+   const f=j/n;
+   trail.push({x:p.x+dx*f,y:p.y+dy*f,nx:-dy/dist,ny:dx/dist,power,t:(now-Math.min(75,dt)*(1-f))/1000});
+  }
+  if(trail.length>360)trail.splice(0,trail.length-360);
+  Object.assign(p,{moving:true,x,y,time:now,power});
+ }
+ function drawTrail(t){
+  while(trail.length&&t-trail[0].t>1.45)trail.shift();
+  for(const p of trail){
+   const age=Math.max(0,t-p.t),energy=(.65+.35*p.power)*(1-age/1.45);
+   if(age<.25)put(p.x,p.y,.57*energy*(1-age/.25));
+   for(const side of [-1,1]){
+    const jitter=hash(p.x,p.y,side)*3;
+    for(let k=0;k<2;k++){
+     const a=age-k*.15;if(a<0)continue;
+     const spread=side*(5+jitter+(36+56*p.power)*Math.pow(a,.8));
+     put(p.x+p.nx*spread,p.y+p.ny*spread,.65*energy*(1-k*.48));
+    }
+   }
+  }
+ }
  function draw(ms){
   if(mode===2)return;
   const t=ms*.001;
@@ -67,6 +95,7 @@ const asciiWater=(()=>{
     }
    }
   }
+  drawTrail(t);
   for(let i=0;i<D.length;i++){
    const d=D[i];if(d<.055)continue;
    const col=i%cols,row=Math.floor(i/cols),h=hash(col,row,Math.floor(t*3));
@@ -75,19 +104,47 @@ const asciiWater=(()=>{
   }
   ctx.globalAlpha=1;
  }
- // Wait until release so a scroll or label drag never initiates a ripple.
- view.addEventListener('pointerdown',e=>{
+ function start(e,id,touch){
   down=null;
-  if(!e.isPrimary||e.button!==0||mode===2||e.target.closest('.zone,.label')||view.closest('.zoom'))return;
-  down={id:e.pointerId,x:e.clientX,y:e.clientY,scroll:scrollY};
- },{passive:true});
- view.addEventListener('pointercancel',()=>down=null);
- view.addEventListener('pointerup',e=>{
-  const p=down;down=null;
-  if(!p||p.id!==e.pointerId||Math.hypot(e.clientX-p.x,e.clientY-p.y)>9||Math.abs(scrollY-p.scroll)>3)return;
+  if(mode===2||e.target.closest('.label')||view.closest('.zoom'))return;
   const r=view.getBoundingClientRect();
-  waves.push({x:e.clientX-r.left,y:e.clientY-r.top,t0:performance.now()/1000,sp:Math.min(210,Math.max(118,Math.min(W,H)*.29))});
+  down={id,touch,x:e.clientX-r.left,y:e.clientY-r.top,time:performance.now(),scroll:scrollY,zone:!!e.target.closest('.zone')};
+ }
+ function move(e){
+  const r=view.getBoundingClientRect();
+  stroke(down,e.clientX-r.left,e.clientY-r.top,performance.now());
+ }
+ function finish(e){
+  move(e);const p=down;down=null;
+  if(!p.moving&&(p.zone||Math.abs(scrollY-p.scroll)>3))return;
+  if(p.moving&&performance.now()-p.time>220)return;
+  const t0=performance.now()/1000;
+  waves.push({x:p.x,y:p.y,t0,sp:p.moving?85:Math.min(210,Math.max(118,Math.min(W,H)*.29)),strength:p.moving?.42+.22*p.power:1});
   if(waves.length>16)waves.shift();
- },{passive:true});
+ }
+ // Chrome cancels pointer events on native pan. Passive touch events keep following
+ // the actual fingertip without intercepting the document's scroll gesture.
+ const passive={passive:true};
+ view.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1){down=null;return}
+  const finger=e.touches[0];start(finger,finger.identifier,true);
+ },passive);
+ view.addEventListener('touchmove',e=>{
+  if(!down?.touch||e.touches.length!==1)return;
+  const finger=e.touches[0];if(finger.identifier===down.id)move(finger);
+ },passive);
+ view.addEventListener('touchend',e=>{
+  if(!down?.touch)return;
+  for(const finger of e.changedTouches)if(finger.identifier===down.id){finish(finger);break}
+ },passive);
+ view.addEventListener('touchcancel',()=>down=null,passive);
+ view.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='touch'||!e.isPrimary||e.button!==0)return;
+  start(e,e.pointerId,false);
+ },passive);
+ const matches=e=>down&&!down.touch&&e.pointerId===down.id;
+ window.addEventListener('pointermove',e=>{if(matches(e))move(e)},passive);
+ window.addEventListener('pointerup',e=>{if(matches(e))finish(e)},passive);
+ window.addEventListener('pointercancel',e=>{if(matches(e))down=null},passive);
  return {begin,edge,draw,wrist,reset:()=>choose(0),get mode(){return mode}};
 })();
