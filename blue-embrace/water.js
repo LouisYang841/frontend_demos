@@ -4,8 +4,9 @@ const asciiWater=(()=>{
  const buttons=[...document.querySelectorAll('#waterOptions button')];
  const hash=(a,b,c)=>{const s=Math.sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return s-Math.floor(s)};
  const glyphs='.:+*',waves=[],trail=[];
- // Ripple rings travel ~50% farther before fading.
+ // Ripple rings travel ~50% farther before fading; the drag wake lingers and spreads more.
  const RING_SPEED=1.3,RING_LIFE=1.15;
+ const TRAIL_LIFE=1.7,TRAIL_SPREAD=1.25;
  let W,H,cw,ch,cols,rows,D,particles,mode=0,originX,originY,sx,sy,down;
  function choose(n){
   mode=n;buttons.forEach((b,i)=>b.setAttribute('aria-pressed',n===i));
@@ -62,15 +63,15 @@ const asciiWater=(()=>{
   Object.assign(p,{moving:true,x,y,time:now,power});
  }
  function drawTrail(t){
-  while(trail.length&&t-trail[0].t>1.45)trail.shift();
+  while(trail.length&&t-trail[0].t>TRAIL_LIFE)trail.shift();
   for(const p of trail){
-   const age=Math.max(0,t-p.t),energy=(.65+.35*p.power)*(1-age/1.45);
+   const age=Math.max(0,t-p.t),energy=(.65+.35*p.power)*(1-age/TRAIL_LIFE);
    if(age<.25)put(p.x,p.y,.57*energy*(1-age/.25));
    for(const side of [-1,1]){
     const jitter=hash(p.x,p.y,side)*3;
     for(let k=0;k<2;k++){
      const a=age-k*.15;if(a<0)continue;
-     const spread=side*(5+jitter+(36+56*p.power)*Math.pow(a,.8));
+     const spread=side*(5+jitter+(36+56*p.power)*TRAIL_SPREAD*Math.pow(a,.8));
      put(p.x+p.nx*spread,p.y+p.ny*spread,.65*energy*(1-k*.48));
     }
    }
