@@ -6,7 +6,7 @@ const asciiWater=(()=>{
  const glyphs='.:+*',waves=[],trail=[];
  // Ripple rings travel ~50% farther before fading; the drag wake lingers and spreads more.
  const RING_SPEED=1.3,RING_LIFE=1.15;
- const TRAIL_LIFE=1.7,TRAIL_SPREAD=1.25;
+ const TRAIL_LIFE=1.85,TRAIL_SPREAD=1.4;
  let W,H,cw,ch,cols,rows,D,particles,mode=0,originX,originY,sx,sy,down;
  function choose(n){
   mode=n;buttons.forEach((b,i)=>b.setAttribute('aria-pressed',n===i));
