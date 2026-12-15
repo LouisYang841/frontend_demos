@@ -34,7 +34,9 @@
     .card { grid-column: span 2; border: 1px solid var(--line); border-radius: 15px; overflow: hidden; background: #10171e; transition: border-color .2s, transform .2s; }
     .card.featured { grid-column: span 2; }
     .reveal { background: #282828 url('reveal-preview.jpg') center / cover; }
-    .reveal .number { color: white; text-shadow: 0 1px 4px #000; }
+    .reveal .number, .embrace .number { color: white; text-shadow: 0 1px 4px #000; }
+    .art.embrace { background: #0051fe url('blue-embrace/preview.jpg') center 28% / cover; }
+    @media (min-width: 561px) { .grid .card.wide { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; align-items: center; } .wide .art.embrace { height: 100%; min-height: 235px; } }
     .card:hover { border-color: #c9f17b70; transform: translateY(-4px); }
     .art { height: 205px; position: relative; overflow: hidden; isolation: isolate; display: grid; place-items: center; }
     .featured .art { height: 205px; }
@@ -84,7 +86,7 @@
         <p class="intro">A collection of interactive worlds, fluid simulations, and motion studies. Pick an experiment and play.</p>
       </section>
       <nav id="experiments" aria-label="Demo gallery">
-        <div class="section-label"><strong>Explore the collection</strong><span>01 — 06 / Six experiments</span></div>
+        <div class="section-label"><strong>Explore the collection</strong><span>01 — 07 / Seven experiments</span></div>
         <div class="grid">
           <a class="card featured" href="hex_torus_neural_mesh.html">
             <div class="art mesh" aria-hidden="true"><span class="number">01 / GEOMETRY</span><div class="torus"></div></div>
@@ -109,6 +111,10 @@
           <a class="card" href="reveal.html?v=2ae3d965">
             <div class="art reveal" aria-hidden="true"><span class="number">06 / POSTER</span></div>
             <div class="copy"><div class="card-head"><h2>Reveal · 显影四联</h2><span class="arrow" aria-hidden="true">↗</span></div><p>Scroll through four connected prints. Hold to reveal the layers beneath, or tap the blue tiles.</p><div class="tags"><span class="tag">WEBGL</span><span class="tag">SCROLL</span><span class="tag">TOUCH</span></div></div>
+          </a>
+          <a class="card wide" href="blue-embrace/">
+            <div class="art embrace" aria-hidden="true"><span class="number">07 / POSTER</span></div>
+            <div class="copy"><div class="card-head"><h2>Blue Embrace · 蓝色拥抱</h2><span class="arrow" aria-hidden="true">↗</span></div><p>Scroll to draw six hands out of the blue. Reverse the embrace, zoom into the details, or restyle the annotations.</p><div class="tags"><span class="tag">CANVAS</span><span class="tag">SCROLL</span><span class="tag">SVG</span></div></div>
           </a>
         </div>
       </nav>
