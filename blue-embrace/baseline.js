@@ -8,10 +8,12 @@ const baseline=(()=>{
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const lines=[
   '> BASELINE TEST   /   RESPONSE CHANNEL OPEN',
+  'CELLS.',
   'WHEN YOU ARE HELD, DO YOU FEEL THE WEIGHT OF ANOTHER?',
   'HELD.',
   'WHICH OF THESE HANDS DID YOU REACH FOR FIRST?',
   'HANDS.',
+  'INTERLINKED.',
   'DO YOU REMEMBER THEIR OWNERS?',
   'OWNERS.',
   'IF I TAKE MY HAND AWAY, WHERE DOES THE WARMTH GO?',
@@ -28,6 +30,7 @@ const baseline=(()=>{
   'HERE.',
   'WHEN YOU SAY I, WHO IS SPEAKING?',
   'I.',
+  'WITHIN CELLS INTERLINKED.',
   '> RESPONSE RECORDED   /   REPEAT FROM THE BEGINNING'
  ];
  const rows=Array.from({length:48},(_,i)=>{
