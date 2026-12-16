@@ -29,6 +29,20 @@ footer{font-size:12px;padding:8px 0 18px;gap:14px}#phase{letter-spacing:.06em}.r
 @media(prefers-reduced-motion:reduce){.poster{transition:none}}
 </style>
 <link rel="stylesheet" href="studio.css">
+<style>
+/* Keep the title at its original strength. Give the terminal its own ink
+   level so it recedes behind a magnified annotation. */
+#typeField,#typeField[data-tone="2"]{opacity:1}
+#typeField{--title-ink:.22;--test-ink:.30}
+#typeField[data-tone="2"]{--title-ink:.35;--test-ink:.42}
+#typeField > g:first-child{fill-opacity:var(--title-ink);stroke-opacity:var(--title-ink)}
+#typeField > g[aria-hidden="true"]{fill-opacity:var(--test-ink);stroke-opacity:var(--test-ink)}
+.zoom #typeField{--test-ink:.18}
+.zoom #typeField[data-tone="2"]{--test-ink:.28}
+@media(prefers-reduced-motion:no-preference){
+ #typeField > g[aria-hidden="true"] text{transition:fill-opacity .3s,stroke-opacity .3s}
+}
+</style>
 </head>
 <body>
 <main>
