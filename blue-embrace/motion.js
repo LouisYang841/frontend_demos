@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s), root=$('main').classList, poster=$('.poster'), drift=$('.drift');
 const marks=$('.marks'), notes=$('#notes'), zones=[...document.querySelectorAll('.zone')];
 const frames=[...marks.querySelectorAll('rect')];
-const drawOrder=[0,3,4,5,1,2];
+const drawOrder=[0,3,4,5,1,2]; // Existing label IDs in the editor.
 frames.forEach((rect,i)=>{
  const {x,y,width,height}=rect.getBBox();
  Object.assign(zones[i].style,{left:x/8.5+'%',top:y/11.9+'%',width:width/8.5+'%',height:height/11.9+'%'});
@@ -14,6 +14,31 @@ const hands=[...document.querySelectorAll('.hand')].map(img=>{
  const [x,y,ax,ay,bearing,start,end]=img.dataset.cue.split(' ').map(Number);
  return {img,x,y,ax,ay,bearing:bearing*Math.PI/180,start,end};
 });
+// Nearby wrist cue and the portion of its reach used by each annotation.
+// Face and eye share the last hand. The torso follows two separate contacts.
+const cues=[
+ ['hand20',.39,.86],['hand30',.32,.93],['hand41',.24,.86],
+ ['hand50',.19,.76],['hand20',.57,1],['hand40',.39,.98]
+].map(([id,from,to])=>{
+ const {start,end}=hands.find(h=>h.img.src.endsWith('/'+id+'.png'));
+ return [start+(end-start)*from,(to-from)*(end-start)];
+});
+notes.style.opacity=1;
+function annotate(t){
+ zones.forEach((zone,i)=>{
+  const [start,duration]=cues[i],p=(t-start)/duration;
+  const box=smooth(p/.46),tag=$('#brackets').children[i],label=notes.children[i];
+  frames[i].style.setProperty('--ink',box);
+  if(tag){
+   tag.style.setProperty('--ink',box);
+   tag.style.opacity=box;
+   $('#leaders').children[i].style.setProperty('--ink',smooth((p-.27)/.42));
+   label.style.opacity=smooth((p-.49)/.32);
+   label.style.setProperty('--detail',smooth((p-.68)/.32));
+  }
+  zone.tabIndex=t>=.86&&!root.contains('clean')&&!root.contains('editing')?0:-1;
+ });
+}
 let ready=false,progress=-1,dirty=true,lastWave=-100;
 function drawHands(t,emit=false){
  ink.clearRect(0,0,1713,2400);
@@ -104,13 +129,12 @@ function render(t,emit=false){
  progress=t;
  const preview=root.contains('editing');
  if(ready)drawHands(preview?1:t,emit&&!preview);
- const reveal=preview?1:clamp((t-.73)/.25);
- zones.forEach((el,i)=>{const a=smooth((reveal-drawOrder[i]*.06)/.48);frames[i].style.setProperty('--ink',a);$('#brackets').children[i]?.style.setProperty('--ink',a);el.tabIndex=reveal>.75?0:-1});
- marks.style.setProperty('--ink',smooth((reveal-.24)/.58));notes.style.opacity=smooth((reveal-.52)/.48);
- root.toggle('still',reveal>.75);
+ annotate(preview?1:t);
+ baseline.toggle(t>=.92);
+ root.toggle('still',t>=.86&&!preview);
  const stage=t<.04?0:t<.42?1:t<.82?2:3;
  $('#chapter').textContent=`0${stage+1} / 04`;
- $('#phase').textContent=reveal>.75&&!root.contains('clean')?'轻点画框放大':['向下滚动','探出水面','渐渐抱紧','向上滚动松开'][stage];
+ $('#phase').textContent=root.contains('still')&&!root.contains('clean')?'轻点画框放大':['向下滚动','探出水面','渐渐抱紧','向上滚动松开'][stage];
  $('#progress').style.transform=`scaleX(${t})`;
  $('output').value=Math.round(t*100)+'%';
 }
@@ -118,10 +142,15 @@ function resetZoom(){if(root.contains('zoom')){root.remove('zoom');poster.remove
 $('.viewport').onclick=e=>{
  if(root.contains('zoom'))return resetZoom();
  if(!e.target.matches('.zone'))return;
- const b=e.target,z=b.offsetWidth/poster.offsetWidth>.19?2.3:3.2;
- const shift=p=>Math.min((z-1)/2,Math.max((1-z)/2,(.5-p)*z))*100+'%';
- poster.style.setProperty('--x',shift((b.offsetLeft+b.offsetWidth/2)/poster.offsetWidth));
- poster.style.setProperty('--y',shift((b.offsetTop+b.offsetHeight/2)/poster.offsetHeight));
+ // Fit the frame and its caption together, including custom label positions.
+ const i=zones.indexOf(e.target),frame=frames[i].getBBox(),label=notes.children[i];
+ const bounds=label.getBBox(),x=+label.dataset.x+bounds.x,y=+label.dataset.y+bounds.y;
+ const left=Math.min(frame.x,x),right=Math.max(frame.x+frame.width,x+bounds.width);
+ const top=Math.min(frame.y-16,y),bottom=Math.max(frame.y+frame.height,y+bounds.height);
+ const view=$('.viewport'),vw=view.clientWidth/poster.offsetWidth,vh=view.clientHeight/poster.offsetHeight;
+ const z=Math.min(frame.width>161.5?2.3:3.2,vw*850/(right-left+48),vh*1190/(bottom-top+56));
+ poster.style.setProperty('--x',(.5-(left+right)/1700)*z*100+'%');
+ poster.style.setProperty('--y',(.5-(top+bottom)/2380)*z*100+'%');
  poster.style.setProperty('--z',z);root.add('zoom');$('#phase').textContent='轻点返回全图';
 };
 $('#mark').onclick=()=>{
@@ -135,7 +164,7 @@ function tick(ms){
   const t=clamp(scrollY/Math.max(1,page.scrollHeight-page.clientHeight));
   if(t!==progress){resetZoom();render(t,true)}
  }
- if(ms-lastWave>=32){lastWave=ms;water(ms)}
+ if(ms-lastWave>=32){lastWave=ms;water(ms);baseline.tick(ms)}
  requestAnimationFrame(tick);
 }
 if('scrollRestoration' in history)history.scrollRestoration='manual';

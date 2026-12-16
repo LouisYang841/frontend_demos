@@ -24,7 +24,7 @@ footer{font-size:12px;padding:8px 0 18px;gap:14px}#phase{letter-spacing:.06em}.r
 .marks{fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:miter}
 .marks text{font:400 21px system-ui,sans-serif;stroke:none;fill:white}
 .marks rect,.marks path{stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--ink,0));opacity:var(--ink,0)}
-.marks path{stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}#notes{opacity:0}
+.marks path{stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}#notes{opacity:0}#notes .value{fill-opacity:var(--detail,1)}
 @media(max-width:355px){header small{display:none}}@media(max-height:530px){header{display:none}main{grid-template-rows:minmax(0,1fr) auto}footer{padding:0}}
 @media(prefers-reduced-motion:reduce){.poster{transition:none}}
 </style>
@@ -90,7 +90,8 @@ footer{font-size:12px;padding:8px 0 18px;gap:14px}#phase{letter-spacing:.06em}.r
 </aside>
 <script src="outline.js"></script>
 <script src="water.js"></script>
-<script src="motion.js"></script>
+<script src="baseline.js"></script>
+<script src="motion.js?v=baseline1"></script>
 <script src="studio.js"></script>
 </body>
 </html>
