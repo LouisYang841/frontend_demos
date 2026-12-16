@@ -14,7 +14,7 @@ header{padding:20px 0 8px;font:11px monospace;letter-spacing:.1em}header b{font:
 header i{display:inline-block;height:7px;width:7px;border-radius:50%;background:#ddff67;margin-right:8px;box-shadow:0 0 10px #daff7188}
 .viewport{container-type:size;display:grid;place-items:center;overflow:hidden;position:relative}
 .poster{position:relative;isolation:isolate;width:min(100cqw,71.42857cqh);aspect-ratio:5/7;transition:transform .65s cubic-bezier(.22,.72,.18,1);transform:translate(var(--x,0%),var(--y,0%)) scale(var(--z,1))}
-img,canvas,.drift,.marks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none}.drift{will-change:transform}.hand{display:none}picture{display:contents}
+img,canvas,.drift,.marks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none}.drift{will-change:transform}picture{display:contents}
 button{background:none;border:0;color:inherit;font:inherit;padding:0;cursor:pointer;touch-action:manipulation;min-height:42px}button:focus-visible{outline:1px solid #daff71;outline-offset:3px}
 .zone{position:absolute;min-height:0;cursor:zoom-in;pointer-events:none;border:0;border-radius:0}
 .still:not(.zoom):not(.clean) .zone{pointer-events:auto}.zone:active{background:#fff3}.zoom .viewport{cursor:zoom-out}.clean .zone,.clean .marks{visibility:hidden}
@@ -44,9 +44,32 @@ footer{font-size:12px;padding:8px 0 18px;gap:14px}#phase{letter-spacing:.06em}.r
 }
 </style>
 <style>
-#embrace{position:absolute;inset:0;pointer-events:none;-webkit-mask:url(layers/2.webp) center/100% 100% no-repeat;mask:url(layers/2.webp) center/100% 100% no-repeat}
-#embrace .hand{display:block;will-change:transform;visibility:hidden}
-.strokeFrame{opacity:0;pointer-events:none}
+html:not(.debug) #review,html:not(.debug) #handModes{display:none}
+#review{position:fixed;left:50%;bottom:max(7px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;font-size:12px}
+#deck,#tuning:not([hidden]){display:flex;align-items:center;justify-content:center;gap:3px;background:#04246bea;border:1px solid #fff4;border-radius:22px;padding:3px}
+#review button,#tuning label{display:flex;align-items:center;justify-content:center;width:57px;min-height:32px;border-radius:18px;cursor:pointer}
+#review button:hover,#options[aria-expanded=true]{background:#ffffff20}
+#compare{background:#ffffff26}#compare[aria-pressed=true]{background:#ddff67;color:#032579;font-weight:650}
+#tuning{margin-bottom:5px}#tuning label{width:75px}#tuning input{accent-color:#ddff67}
+html.debug main{padding-bottom:calc(49px + env(safe-area-inset-bottom))}html.debug footer{padding-bottom:0}
+.editing~#review{display:none}
+@media(max-height:530px){#review{left:6px;transform:none;bottom:8px}#deck,#tuning:not([hidden]){flex-direction:column}html.debug main{padding-bottom:0}html.debug footer{margin-left:82px}}
+</style><style>
+#figure{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+.strokeFrame{opacity:0}
+#handModes{display:flex;align-items:center;gap:2px;position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:4;padding:3px;background:#04246bea;border:1px solid #fff4;border-radius:22px}
+#handModes button{min-height:32px;padding:0 15px;border-radius:20px;white-space:nowrap;font-size:12px}
+#handModes button:hover{background:#ffffff20}
+#handModes [aria-pressed=true],#handModes [aria-pressed=true]:hover{color:#032579;background:#ddff67;font-weight:650}
+.editing~#handModes{display:none}
+@media(max-width:720px) and (min-height:531px){
+ html.debug header{padding:10px 0 46px}
+ #handModes{top:calc(35px + env(safe-area-inset-top))}
+}
+@media(max-height:530px){
+ #handModes{left:auto;right:6px;transform:none;flex-direction:column}
+ #handModes button{padding:0 9px}
+}
 </style>
 </head>
 <body>
@@ -68,18 +91,33 @@ footer{font-size:12px;padding:8px 0 18px;gap:14px}#phase{letter-spacing:.06em}.r
 </svg>
 <div class="drift">
 <canvas id="sea" width="850" height="1190" aria-hidden="true"></canvas>
-<picture><source type="image/webp" srcset="layers/2.webp"><img id="hero" src="layers/2.png" alt="漂浮在蓝海中的人物" fetchpriority="high"></picture>
-<img class="strokeFrame" src="layers/ink0.webp" alt="" fetchpriority="low">
-<img class="strokeFrame" src="layers/ink1.webp" alt="" fetchpriority="low">
-<img class="strokeFrame" src="layers/ink2.webp" alt="" fetchpriority="low">
-<div id="embrace" aria-hidden="true">
-<picture><source type="image/webp" srcset="layers/hand20.webp"><img class="hand" data-layer="hand20" src="layers/hand20.png" alt="" data-cue="790 520 1120 647 180 .49 .86"></picture>
-<picture><source type="image/webp" srcset="layers/hand30.webp"><img class="hand" data-layer="hand30" src="layers/hand30.png" alt="" data-cue="320 1210 408 1271 53 .13 .46"></picture>
-<picture><source type="image/webp" srcset="layers/hand31.webp"><img class="hand" data-layer="hand31" src="layers/hand31.png" alt="" data-cue="1200 1210 1322 1280 128 .19 .52"></picture>
-<picture><source type="image/webp" srcset="layers/hand40.webp"><img class="hand" data-layer="hand40" src="layers/hand40.png" alt="" data-cue="620 1040 683 1134 32 .35 .73"></picture>
-<picture><source type="image/webp" srcset="layers/hand41.webp"><img class="hand" data-layer="hand41" src="layers/hand41.png" alt="" data-cue="900 1350 1154 1430 155 .27 .65"></picture>
-<picture><source type="image/webp" srcset="layers/hand50.webp"><img class="hand" data-layer="hand50" src="layers/hand50.png" alt="" data-cue="490 1500 545 1850 -37 .025 .42"></picture>
-</div>
+<svg id="figure" viewBox="0 0 1713 2400" preserveAspectRatio="none" role="img" aria-label="漂浮在蓝海中的人物">
+ <defs>
+  <image id="hero" href="layers/2.webp" width="1713" height="2400"/>
+  <g id="palms">
+   <image class="palm" data-layer="hand20" data-cue="790 520 1120 647 180 .49 .86" href="layers/hand20.webp" x="790" y="520" width="380" height="230" visibility="hidden"/>
+   <image class="palm" data-layer="hand30" data-cue="320 1210 408 1271 53 .13 .46" href="layers/hand30.webp" x="320" y="1210" width="260" height="280" visibility="hidden"/>
+   <image class="palm" data-layer="hand31" data-cue="1200 1210 1322 1280 128 .19 .52" href="layers/hand31.webp" x="1200" y="1210" width="210" height="280" visibility="hidden"/>
+   <image class="palm" data-layer="hand40" data-cue="620 1040 683 1134 32 .35 .73" href="layers/hand40.webp" x="620" y="1040" width="300" height="310" visibility="hidden"/>
+   <image class="palm" data-layer="hand41" data-cue="900 1350 1154 1430 155 .27 .65" href="layers/hand41.webp" x="900" y="1350" width="290" height="290" visibility="hidden"/>
+   <image class="palm" data-layer="hand50" data-cue="490 1500 545 1850 -37 .025 .42" href="layers/hand50.webp" x="490" y="1500" width="430" height="420" visibility="hidden"/>
+  </g>
+  <mask id="bodyAlpha" maskUnits="userSpaceOnUse" x="0" y="0" width="1713" height="2400" style="mask-type:alpha">
+   <use href="#hero"/>
+  </mask>
+  <mask id="holes" maskUnits="userSpaceOnUse" x="0" y="0" width="1713" height="2400" style="mask-type:luminance">
+   <rect width="1713" height="2400" fill="white"/>
+   <use href="#palms" style="filter:brightness(0)"/>
+  </mask>
+ </defs>
+ <g id="paper" mask="url(#holes)">
+  <use href="#hero"/>
+  <image class="strokeFrame" href="layers/ink0.webp" width="1713" height="2400" preserveAspectRatio="none"/>
+  <image class="strokeFrame" href="layers/ink1.webp" width="1713" height="2400" preserveAspectRatio="none"/>
+  <image class="strokeFrame" href="layers/ink2.webp" width="1713" height="2400" preserveAspectRatio="none"/>
+ </g>
+ <use id="blueHands" href="#palms" mask="url(#bodyAlpha)" opacity="0"/>
+</svg>
 <svg class="marks" viewBox="0 0 850 1190" aria-label="局部标注">
  <rect pathLength="1" x="315.9" y="79.1" width="241.6" height="274.9"/>
  <rect pathLength="1" x="74" y="697.5" width="119" height="143.5"/>
@@ -111,11 +149,21 @@ footer{font-size:12px;padding:8px 0 18px;gap:14px}#phase{letter-spacing:.06em}.r
  <div id="typeOptions" class="options"><strong>底字</strong><button>冰白</button><button>深蓝</button><button>线框</button><button>关闭</button></div>
  <div id="choices"></div>
 </aside>
+<div id="handModes" role="group" aria-label="手部材质">
+ <button data-ink="1" aria-pressed="false">实体</button>
+ <button data-ink="0.5" aria-pressed="false">半透</button>
+ <button data-ink="0" aria-pressed="true">镂空</button>
+</div>
+<div id="review">
+ <div id="tuning" hidden><label><input id="grip" type="checkbox" checked>抓紧</label><label><input id="sink" type="checkbox" checked>下沉</label><label><input id="lines" type="checkbox" checked>线颤</label></div>
+ <div id="deck"><button id="compare" title="切换原版与试作动效，手部材质保持不变 (A)">试作</button><button id="play">播放</button><button id="rewind">重播</button><button id="options" aria-expanded="false">分项</button></div>
+</div>
 <script src="outline.js"></script>
 <script src="water.js?v=pressure1"></script>
 <script src="baseline.js?v=hex1"></script>
 <script src="pressure.js?v=1"></script>
-<script src="motion.js?v=pressure1"></script>
+<script src="motion.js?v=cut1"></script>
 <script src="studio.js"></script>
+<script src="review.js?v=cut1"></script>
 </body>
 </html>

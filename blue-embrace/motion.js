@@ -9,7 +9,7 @@ frames.forEach((rect,i)=>{
 });
 const sea=$('#sea').getContext('2d');
 const clamp=n=>Math.min(1,Math.max(0,n)), smooth=n=>clamp(n)**2*(3-2*clamp(n));
-const hands=[...document.querySelectorAll('.hand')].map(img=>{
+const hands=[...document.querySelectorAll('.palm')].map(img=>{
  // Source origin, fixed wrist in full-resolution coordinates, reach direction, scroll interval.
  const [x,y,ax,ay,bearing,start,end]=img.dataset.cue.split(' ').map(Number);
  return {img,x,y,ax,ay,bearing:bearing*Math.PI/180,start,end};
@@ -39,27 +39,26 @@ function annotate(t){
   zone.tabIndex=t>=.86&&!root.contains('clean')&&!root.contains('editing')?0:-1;
  });
 }
-let ready=false,progress=-1,dirty=true;
-const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+let ready=false,progress=-1,dirty=true,advancePlayback=()=>null;
 const settings={grip:true,lines:true,sink:true},rig=pressureRig(hands);
 const strokes=[...document.querySelectorAll('.strokeFrame')];
 let inkReady=false,lastStroke=-1;
-Promise.all(strokes.map(el=>el.decode())).then(()=>inkReady=true).catch(()=>{});
-function anchorHands(){
- for(const {img,x,y,ax,ay} of hands){
-  Object.assign(img.style,{left:x/1713*100+'%',top:y/2400*100+'%',
-   width:img.naturalWidth/1713*100+'%',height:img.naturalHeight/2400*100+'%',
-   transformOrigin:(ax-x)/img.naturalWidth*100+'% '+(ay-y)/img.naturalHeight*100+'%'});
- }
+function decodeLayer(node){
+ const image=new Image();
+ image.src=node.getAttribute('href');
+ return image.decode();
 }
-// Keep six small textured layers. Only change their transforms, not the full poster bitmap.
+Promise.all(strokes.map(decodeLayer)).then(()=>inkReady=true).catch(()=>{});
+// The mask and blue overlay reference the same six transforms, including on reverse scroll.
 function drawHands(poses){
  hands.forEach((h,i)=>{
   const {along,across,turn}=poses[i];
   if(h.along===along&&h.across===across&&h.turn===turn)return;
   if(Boolean(h.along)!==Boolean(along))h.img.style.visibility=along?'visible':'hidden';
   h.along=along;h.across=across;h.turn=turn;
-  if(along)h.img.style.transform=`rotate(${h.bearing+turn}rad) scale(${along},${across}) rotate(${-h.bearing}rad)`;
+  if(!along)return;
+  const {ax,ay,bearing}=h,deg=180/Math.PI;
+  h.img.setAttribute('transform',`translate(${ax} ${ay}) rotate(${(bearing+turn)*deg}) scale(${along} ${across}) rotate(${-bearing*deg}) translate(${-ax} ${-ay})`);
  });
 }
 // Water depends only on the traced body and elapsed time, never scroll or hand positions.
@@ -118,7 +117,7 @@ function surface(ms){
 }
 function animateScene(ms){
  const editing=root.contains('editing'),zoom=root.contains('zoom');
- const pose=rig(editing?1:progress,ms,editing||reducedMotion.matches?{}:settings);
+ const pose=rig(editing?1:progress,ms,editing?{}:settings);
  if(ready)drawHands(pose.poses);
  const factor=zoom?0:1;
  drift.style.transform=`translate(${factor*pose.x/8.5}%,${factor*pose.y/11.9}%)`;
@@ -169,10 +168,11 @@ $('#mark').onclick=()=>{
 };
 window.onkeydown=e=>{if(e.key==='Escape')resetZoom()};
 function tick(ms){
- if(dirty){
+ const auto=advancePlayback(ms);
+ if(dirty||auto!==null){
   dirty=false;
   const page=document.documentElement;
-  const t=clamp(scrollY/Math.max(1,page.scrollHeight-page.clientHeight));
+  const t=auto??clamp(scrollY/Math.max(1,page.scrollHeight-page.clientHeight));
   if(t!==progress){resetZoom();render(t,true)}
  }
  animateScene(ms);baseline.tick(ms);
@@ -183,4 +183,4 @@ window.scrollTo(0,0);
 window.addEventListener('scroll',()=>dirty=true,{passive:true});
 window.addEventListener('resize',()=>dirty=true);
 render(0);requestAnimationFrame(tick);
-Promise.all([$('#hero'),...hands.map(h=>h.img)].map(img=>img.decode())).then(()=>{anchorHands();ready=true;render(progress)}).catch(()=>{$('#phase').textContent='素材加载失败，请刷新'});
+Promise.all([$('#hero'),...hands.map(h=>h.img)].map(decodeLayer)).then(()=>{ready=true;render(progress)}).catch(()=>{$('#phase').textContent='素材加载失败，请刷新'});
