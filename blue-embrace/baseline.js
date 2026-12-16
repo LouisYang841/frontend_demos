@@ -55,17 +55,32 @@ const baseline=(()=>{
    rows[i].textContent=(k%0x100000).toString(16).toUpperCase().padStart(5,'0')+'  '+lines[k%lines.length];
   }
  }
+ // Keep each system event on screen alone for one beat. Only the text clock waits.
+ const events=lines.map(line=>line.startsWith('>')
+  ? Math.min(650,Math.max(220,320+(line.length-43)*20)) : 0);
+ function burst(ms){
+  const hold=events[count%lines.length];
+  if(hold){
+   print(1);
+   next=ms+hold;
+   return;
+  }
+  const limit=1+Math.floor(Math.random()*4);
+  let n=1;
+  while(n<limit&&!events[(count+n)%lines.length])n++;
+  print(n);
+  next=ms+55+Math.random()*90+(Math.random()<.12?170:0);
+ }
  function toggle(on){
   if(on===active)return;
   active=on;
   title.style.transition=reduced.matches?'none':on?'opacity .16s linear':'opacity .24s';
   field.setAttribute('aria-label',on?'Baseline test':'You look lonely');
   if(on){
-   count=0;next=performance.now()+80;
+   count=0;
    for(const row of rows)row.textContent='';
    stream.style.transition='none';stream.style.opacity=1;
-   // Paint the first burst over the title in this same frame.
-   print(reduced.matches?rows.length:6);
+   if(reduced.matches)print(rows.length);else burst(performance.now());
   }else{
    title.style.opacity=1;
    stream.style.transition=reduced.matches?'none':'opacity .24s';
@@ -75,9 +90,7 @@ const baseline=(()=>{
  function tick(ms){
   if(!active||ms<next||field.dataset.tone==='3')return;
   if(reduced.matches){if(count<rows.length)print(rows.length-count);return}
-  const batch=1+Math.floor(Math.random()*4);
-  print(batch);
-  next=ms+55+Math.random()*90+(Math.random()<.12?170:0);
+  burst(ms);
  }
  return {toggle,tick};
 })();
