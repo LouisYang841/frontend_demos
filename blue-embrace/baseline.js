@@ -37,6 +37,8 @@ const baseline=(()=>{
  });
  let active=false,count=0,next=0;
  function print(n){
+  // Fade with actual coverage, independent of pauses between bursts.
+  if(count<rows.length)title.style.opacity=Math.max(0,1-(count+n)/rows.length);
   count+=n;
   const first=Math.max(0,count-rows.length);
   for(let i=0;i<Math.min(rows.length,count);i++){
@@ -47,15 +49,16 @@ const baseline=(()=>{
  function toggle(on){
   if(on===active)return;
   active=on;
-  title.style.transition=reduced.matches?'none':'opacity '+(on?'.75s':'.36s');
-  title.style.opacity=on?0:1;
+  title.style.transition=reduced.matches?'none':on?'opacity .16s linear':'opacity .24s';
   field.setAttribute('aria-label',on?'Baseline test':'You look lonely');
   if(on){
-   count=0;next=performance.now()+1050;
+   count=0;next=performance.now()+80;
    for(const row of rows)row.textContent='';
    stream.style.transition='none';stream.style.opacity=1;
-   if(reduced.matches)print(rows.length);
+   // Paint the first burst over the title in this same frame.
+   print(reduced.matches?rows.length:6);
   }else{
+   title.style.opacity=1;
    stream.style.transition=reduced.matches?'none':'opacity .24s';
    stream.style.opacity=0;
   }
