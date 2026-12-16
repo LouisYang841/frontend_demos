@@ -8,11 +8,13 @@ const baseline=(()=>{
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const lines=[
   '> BASELINE TEST   /   RESPONSE CHANNEL OPEN',
+  'RECITE YOUR BASELINE.',
   'CELLS.',
   'WHEN YOU ARE HELD, DO YOU FEEL THE WEIGHT OF ANOTHER?',
   'HELD.',
   'WHICH OF THESE HANDS DID YOU REACH FOR FIRST?',
   'HANDS.',
+  "WHAT'S IT LIKE TO HOLD THE HAND OF SOMEONE YOU LOVE?",
   'INTERLINKED.',
   'DO YOU REMEMBER THEIR OWNERS?',
   'OWNERS.',
@@ -20,12 +22,16 @@ const baseline=(()=>{
   'AWAY.',
   'IF YOU CLOSE YOUR EYES, WHO SEES THROUGH THEM?',
   'EYES.',
+  'DREADFULLY DISTINCT.',
+  'DARK.',
   'CAN YOU RECOGNIZE A MEMORY THAT WAS GIVEN TO YOU?',
   'GIVEN.',
   'DO YOU REMEMBER A FACE BEFORE YOU HAD A NAME?',
   'A FACE.',
   'WHEN YOU ARE MADE TO BE LOVED, DO YOU REMEMBER BEING ALONE?',
   'ALONE.',
+  'DO YOU DREAM ABOUT BEING INTERLINKED?',
+  'INTERLINKED.',
   'IF NO ONE IS WATCHING, ARE YOU STILL HERE?',
   'HERE.',
   'WHEN YOU SAY I, WHO IS SPEAKING?',
@@ -46,7 +52,7 @@ const baseline=(()=>{
   const first=Math.max(0,count-rows.length);
   for(let i=0;i<Math.min(rows.length,count);i++){
    const k=first+i;
-   rows[i].textContent=String(k%100000).padStart(5,'0')+'  '+lines[k%lines.length];
+   rows[i].textContent=(k%0x100000).toString(16).toUpperCase().padStart(5,'0')+'  '+lines[k%lines.length];
   }
  }
  function toggle(on){
