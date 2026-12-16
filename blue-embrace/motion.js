@@ -7,7 +7,7 @@ frames.forEach((rect,i)=>{
  const {x,y,width,height}=rect.getBBox();
  Object.assign(zones[i].style,{left:x/8.5+'%',top:y/11.9+'%',width:width/8.5+'%',height:height/11.9+'%'});
 });
-const sea=$('#sea').getContext('2d'), ink=$('#embrace').getContext('2d');
+const sea=$('#sea').getContext('2d');
 const clamp=n=>Math.min(1,Math.max(0,n)), smooth=n=>clamp(n)**2*(3-2*clamp(n));
 const hands=[...document.querySelectorAll('.hand')].map(img=>{
  // Source origin, fixed wrist in full-resolution coordinates, reach direction, scroll interval.
@@ -20,7 +20,7 @@ const cues=[
  ['hand20',.39,.86],['hand30',.32,.93],['hand41',.24,.86],
  ['hand50',.19,.76],['hand20',.57,1],['hand40',.39,.98]
 ].map(([id,from,to])=>{
- const {start,end}=hands.find(h=>h.img.src.endsWith('/'+id+'.png'));
+ const {start,end}=hands.find(h=>h.img.dataset.layer===id);
  return [start+(end-start)*from,(to-from)*(end-start)];
 });
 notes.style.opacity=1;
@@ -39,30 +39,28 @@ function annotate(t){
   zone.tabIndex=t>=.86&&!root.contains('clean')&&!root.contains('editing')?0:-1;
  });
 }
-let ready=false,progress=-1,dirty=true,lastWave=-100;
-function drawHands(t,emit=false){
- ink.clearRect(0,0,1713,2400);
- for(const hand of hands){
-  const {img,x,y,ax,ay,bearing,start,end}=hand;
-  const p=smooth((t-start)/(end-start));
-  if(emit)asciiWater.wrist(hand,p);
-  else hand.lastReach=p;
-  if(!p)continue;
-  // Compress along the forearm, never translate the wrist. At full extension this is identity.
-  ink.save();
-  ink.translate(ax,ay);
-  if(p<1){
-   ink.rotate(bearing);
-   ink.scale(p,Math.sqrt(p)*(1.3-.3*p));
-   ink.rotate(-bearing);
-  }
-  ink.drawImage(img,x-ax,y-ay);
-  ink.restore();
+let ready=false,progress=-1,dirty=true;
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const settings={grip:true,lines:true,sink:true},rig=pressureRig(hands);
+const strokes=[...document.querySelectorAll('.strokeFrame')];
+let inkReady=false,lastStroke=-1;
+Promise.all(strokes.map(el=>el.decode())).then(()=>inkReady=true).catch(()=>{});
+function anchorHands(){
+ for(const {img,x,y,ax,ay} of hands){
+  Object.assign(img.style,{left:x/1713*100+'%',top:y/2400*100+'%',
+   width:img.naturalWidth/1713*100+'%',height:img.naturalHeight/2400*100+'%',
+   transformOrigin:(ax-x)/img.naturalWidth*100+'% '+(ay-y)/img.naturalHeight*100+'%'});
  }
- // No part of a cropped wrist can be seen over open water, even above a ripple.
- ink.globalCompositeOperation='destination-in';
- ink.drawImage($('#hero'),0,0);
- ink.globalCompositeOperation='source-over';
+}
+// Keep six small textured layers. Only change their transforms, not the full poster bitmap.
+function drawHands(poses){
+ hands.forEach((h,i)=>{
+  const {along,across,turn}=poses[i];
+  if(h.along===along&&h.across===across&&h.turn===turn)return;
+  if(Boolean(h.along)!==Boolean(along))h.img.style.visibility=along?'visible':'hidden';
+  h.along=along;h.across=across;h.turn=turn;
+  if(along)h.img.style.transform=`rotate(${h.bearing+turn}rad) scale(${along},${across}) rotate(${-h.bearing}rad)`;
+ });
 }
 // Water depends only on the traced body and elapsed time, never scroll or hand positions.
 // arc length, outward travel, period, curvature smoothing, peak opacity, frequency
@@ -105,7 +103,7 @@ function surface(ms){
    sea.strokeStyle=k?'#8edfff':'#ddfaff';sea.globalAlpha=light*alpha*(k?.67:1);
    sea.lineWidth=(1.25+travel*.033)*(1-age*.52);
    const begin=Math.floor(pts.length*age*.28),end=Math.ceil(pts.length*(.78+age*.22));
-   sea.beginPath();let px,py;
+   if(asciiWater.mode!==0)sea.beginPath();let px,py;
    for(let i=begin;i<end;i++){
     const {x,y,nx,ny,s}=pts[i];
     const d=1+travel*(age+.07*Math.sin(s*freq+seed*12-age*6)+.05*Math.sin(Math.PI*i/pts.length));
@@ -118,9 +116,19 @@ function surface(ms){
   }
  }
 }
-function water(ms){
- drift.style.transform=`translateY(${.28*Math.sin(ms*2*Math.PI/7200)}%)`;
- sea.clearRect(0,0,850,1190);
+function animateScene(ms){
+ const editing=root.contains('editing'),zoom=root.contains('zoom');
+ const pose=rig(editing?1:progress,ms,editing||reducedMotion.matches?{}:settings);
+ if(ready)drawHands(pose.poses);
+ const factor=zoom?0:1;
+ drift.style.transform=`translate(${factor*pose.x/8.5}%,${factor*pose.y/11.9}%)`;
+ // The only stepped animation is the interior ink.
+ const slot=inkReady&&!zoom&&pose.flutter>0?Math.floor(ms/100):-1;
+ if(slot!==lastStroke){
+  lastStroke=slot;
+  strokes.forEach((c,i)=>c.style.opacity=slot>=0&&i===pose.key?pose.flutter:0);
+ }
+ if(asciiWater.mode!==0)sea.clearRect(0,0,850,1190);
  asciiWater.begin(drift);
  surface(ms);
  asciiWater.draw(ms);
@@ -128,7 +136,10 @@ function water(ms){
 function render(t,emit=false){
  progress=t;
  const preview=root.contains('editing');
- if(ready)drawHands(preview?1:t,emit&&!preview);
+ for(const h of hands){
+  const reach=smooth((t-h.start)/(h.end-h.start));
+  if(emit&&!preview)asciiWater.wrist(h,reach);else h.lastReach=reach;
+ }
  annotate(preview?1:t);
  baseline.toggle(t>=.92);
  root.toggle('still',t>=.86&&!preview);
@@ -164,7 +175,7 @@ function tick(ms){
   const t=clamp(scrollY/Math.max(1,page.scrollHeight-page.clientHeight));
   if(t!==progress){resetZoom();render(t,true)}
  }
- if(ms-lastWave>=32){lastWave=ms;water(ms);baseline.tick(ms)}
+ animateScene(ms);baseline.tick(ms);
  requestAnimationFrame(tick);
 }
 if('scrollRestoration' in history)history.scrollRestoration='manual';
@@ -172,4 +183,4 @@ window.scrollTo(0,0);
 window.addEventListener('scroll',()=>dirty=true,{passive:true});
 window.addEventListener('resize',()=>dirty=true);
 render(0);requestAnimationFrame(tick);
-Promise.all([$('#hero'),...hands.map(h=>h.img)].map(img=>img.decode())).then(()=>{ready=true;render(progress)}).catch(()=>{$('#phase').textContent='素材加载失败，请刷新'});
+Promise.all([$('#hero'),...hands.map(h=>h.img)].map(img=>img.decode())).then(()=>{anchorHands();ready=true;render(progress)}).catch(()=>{$('#phase').textContent='素材加载失败，请刷新'});

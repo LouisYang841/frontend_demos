@@ -10,11 +10,17 @@ const asciiWater=(()=>{
  let W,H,cw,ch,cols,rows,D,particles,mode=0,originX,originY,sx,sy,down;
  function choose(n){
   mode=n;buttons.forEach((b,i)=>b.setAttribute('aria-pressed',n===i));
+  if(n===0)document.querySelector('#sea').getContext('2d').clearRect(0,0,850,1190);
   cv.hidden=n===2;waves.length=trail.length=0;down=null;
   try{localStorage.setItem('blue.water',n)}catch{}
  }
  try{mode=Number(localStorage.getItem('blue.water'))||0}catch{}
  choose(mode);buttons.forEach((b,i)=>b.onclick=()=>choose(i));
+ const sprites=new Map();
+ function glyph(c,x,y){
+  const g=sprites.get(c);
+  if(g)ctx.drawImage(g,x-8,y-9,16,18);
+ }
  function resize(){
   W=view.clientWidth;H=view.clientHeight;
   const dpr=Math.min(2,devicePixelRatio||1);
@@ -23,8 +29,14 @@ const asciiWater=(()=>{
   D=new Float32Array(cols*rows);
   particles=Array.from({length:Math.round(W*H/2400)},(_,i)=>({x:hash(i,1,3)*W,y:hash(i,4,2)*(H+20),v:3+hash(i,1,5)*9,ph:hash(i,2,6)*6.28,c:'.:·+*'[i%5]}));
   ctx.font=`${ch-1}px JetBrains,monospace`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';
+  for(const c of '.:·+*'){
+   const tile=document.createElement('canvas');tile.width=16*dpr;tile.height=18*dpr;
+   const pen=tile.getContext('2d');pen.scale(dpr,dpr);pen.font=ctx.font;
+   pen.textAlign='center';pen.textBaseline='middle';pen.fillStyle='#fff';pen.fillText(c,8,9);
+   sprites.set(c,tile);
+  }
  }
- new ResizeObserver(resize).observe(view);resize();
+ new ResizeObserver(resize).observe(view);resize();document.fonts.ready.then(resize);
  function put(x,y,d){
   if(x<0||y<0||x>=W||y>=H)return;
   const i=Math.floor(y/ch)*cols+Math.floor(x/cw);
@@ -83,7 +95,7 @@ const asciiWater=(()=>{
   ctx.clearRect(0,0,W,H);
   for(const p of particles){
    ctx.globalAlpha=.09+.38*(.5+.5*Math.sin(t*1.32+p.ph))**2;
-   ctx.fillText(p.c,p.x+Math.sin(t*.4+p.ph)*8,H+10-((p.y+p.v*t)%(H+20)));
+   glyph(p.c,p.x+Math.sin(t*.4+p.ph)*8,H+10-((p.y+p.v*t)%(H+20)));
   }
   for(let i=waves.length-1;i>=0;i--){
    const rp=waves[i],age=t-rp.t0;if(age>3.2*RING_LIFE){waves.splice(i,1);continue}
@@ -103,7 +115,7 @@ const asciiWater=(()=>{
    const d=D[i];if(d<.055)continue;
    const col=i%cols,row=Math.floor(i/cols),h=hash(col,row,Math.floor(t*3));
    const c=d>.53&&h>.7?3:d>.41?2:d>.26?1:0;
-   ctx.globalAlpha=Math.min(1,d*2.05);ctx.fillText(glyphs[c],(col+.5)*cw,(row+.5)*ch);
+   ctx.globalAlpha=Math.min(1,d*2.05);glyph(glyphs[c],(col+.5)*cw,(row+.5)*ch);
   }
   ctx.globalAlpha=1;
  }
