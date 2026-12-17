@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>暮色天穹 · 360°</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#10204a,#9062a0,#ea929e,#13152f);color:white;font:16px system-ui;overflow:hidden;user-select:none}
+canvas,body{position:fixed;inset:0;width:100%;height:100%}canvas{touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+header,aside,footer{position:absolute;display:flex;align-items:center;gap:10px}
+header{top:max(24px,env(safe-area-inset-top));left:5vw;text-shadow:0 2px 10px #172041;pointer-events:none}
+h1{font:600 22px serif;letter-spacing:4px;margin:0}small{font:13px monospace;letter-spacing:2px}
+aside{right:5vw;top:max(20px,env(safe-area-inset-top))}
+footer{bottom:max(26px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);flex-direction:column;white-space:nowrap}
+nav,aside button{background:#10132d96;border:1px solid #ffffff45;backdrop-filter:blur(18px);border-radius:32px;display:flex;align-items:center;padding:5px}
+button{cursor:pointer;background:none;border:0;color:white;display:flex;gap:8px;align-items:center;justify-content:center;height:44px;min-width:44px;font:15px system-ui;border-radius:30px}
+button:hover{background:#ffffff26}svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#play{background:#ffe0d1;color:#302039;padding:0 17px;margin-right:5px}i{height:20px;width:1px;background:#fff4;margin:0 4px}
+output{font:14px monospace;min-width:46px;text-align:center}p{font-size:14px;margin:0 0 4px;text-shadow:0 1px 5px #000;transition:opacity .6s}
+.hidden header,.hidden footer,.hidden #motion,.hidden #full{display:none}.hidden aside{opacity:.32}.hidden aside:hover{opacity:1}
+@media(max-width:380px){small{display:none}}@media(max-width:520px){h1{font-size:18px;letter-spacing:2px}small{font-size:12px}aside{gap:3px}#motion{font-size:14px;padding:0 10px}#play{padding:0 12px}button{min-width:40px}}
+#speed{background:#10132d96;border:1px solid #ffffff45;padding:0 15px;height:36px;font-size:14px}footer{gap:8px}</style>
+<canvas aria-label="360 度暮色湖景，拖动或按方向键环顾"></canvas>
+<header><h1>暮色天穹</h1><small>360°</small></header>
+<aside><button id="motion"></button><button id="hide" aria-label="隐藏界面" title="隐藏界面"></button><button id="full" aria-label="全屏" title="全屏"></button></aside>
+<footer><button id="speed" title="切换云速">云速 1×</button><p>正在展开天穹…</p><nav>
+<button id="play"></button><button id="minus" title="缩小" aria-label="缩小"></button><output></output><button id="plus" title="放大" aria-label="放大"></button><i></i><button id="home" title="复位" aria-label="复位"></button>
+</nav></footer>
+<script src="sky.js?v=5"></script></html>
