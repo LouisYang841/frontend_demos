@@ -20,6 +20,10 @@ button{background:none;border:0;color:inherit;font:inherit;padding:0;cursor:poin
 .still:not(.zoom):not(.clean) .zone{pointer-events:auto}.zone:active{background:#fff3}.zoom .viewport{cursor:zoom-out}.clean .zone,.clean .marks{visibility:hidden}
 @media(hover:hover){.zone:hover{background:#ffffff1a;box-shadow:inset 0 0 0 1px white}}
 footer{font-size:12px;padding:8px 0 18px;gap:14px}#phase{letter-spacing:.06em}.rail{height:2px;flex:1;background:#ffffff44}#progress{height:100%;background:#dcff71;transform:scaleX(0);transform-origin:left}output{color:#e5ff93;font:12px monospace;min-width:4ch;text-align:right}
+#designDoc{display:flex;align-items:center;min-height:42px;color:inherit;text-decoration:none;white-space:nowrap}
+#designDoc:hover{color:#e4ff92}#designDoc:focus-visible{outline:1px solid #daff71;outline-offset:3px}
+@media(max-width:420px){footer{gap:8px;margin-inline:12px}}
+@media(max-width:360px){#designDoc span{display:none}}
 #mark{display:flex;align-items:center;gap:6px}#mark svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.6}
 .marks{fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:miter}
 .marks text{font:400 21px system-ui,sans-serif;stroke:none;fill:white}
@@ -138,6 +142,7 @@ html.debug main{padding-bottom:calc(49px + env(safe-area-inset-bottom))}html.deb
 </div>
 <footer>
 <span id="phase">向下滚动</span><div class="rail"><div id="progress"></div></div><output>0%</output>
+<a id="designDoc" href="https://github.com/LouisYang841/frontend_demos/blob/main/blue-embrace/DESIGN-PROCESS.md" target="_blank" rel="noopener noreferrer" aria-label="设计文档（在新标签页打开 GitHub）"><span>设计</span>文档&nbsp;↗</a>
 <button id="styleToggle" aria-controls="studio" aria-expanded="false">☷ 样式</button>
 <button id="mark" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>隐藏标注</span></button>
 </footer>
